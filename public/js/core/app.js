@@ -284,12 +284,29 @@ export async function init(page) {
   const [me, config] = await Promise.all([api('/api/me').catch(() => ({ user: null })), api('/api/config').catch(() => ({}))]);
   state.user = me.user;
   state.config = config;
+  if (config.demo && !sessionStorage.getItem('sc_demo_ok')) showDemoNotice();
   updateUserIcon();
   window.dispatchEvent(new Event('authready'));
   const mini = $('.page-hero .ascii-canvas');
   if (mini) import('./ascii.js').then((m) => m.mountAscii(mini, { mode: 'mini' }));
   import('./chatbot.js').then((m) => m.mountChatbot()).catch((e) => console.warn('chatbot', e));
   return state;
+}
+
+function showDemoNotice() {
+  const MSG = {
+    ko: '미리보기(데모) 사이트입니다 · 입력한 정보는 주기적으로 초기화될 수 있어요. 실제 상담은 02-2038-0081',
+    en: 'Preview (demo) site · data you enter may be reset. For real enquiries call +82-2-2038-0081',
+    ja: 'プレビュー（デモ）サイトです・入力内容は定期的にリセットされる場合があります。',
+    zh: '預覽（示範）網站・輸入的資料可能會定期重置。',
+  };
+  const el = document.createElement('div');
+  el.className = 'demo-note';
+  el.setAttribute('role', 'note');
+  const render = () => { el.innerHTML = `<span class="tag">DEMO</span><span>${esc(MSG[getLang()] || MSG.ko)}</span><button type="button" aria-label="${t('c.close')}">×</button>`; el.querySelector('button').onclick = () => { sessionStorage.setItem('sc_demo_ok', '1'); el.remove(); }; };
+  render();
+  window.addEventListener('langchange', render);
+  document.body.append(el);
 }
 
 export async function logout() {

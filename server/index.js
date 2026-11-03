@@ -67,6 +67,7 @@ app.get('/api/config', (req, res) => {
   res.json({
     payment: payments.publicConfig(),
     googleLogin: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
+    demo: process.env.DEMO_MODE === '1',
   });
 });
 
@@ -440,6 +441,9 @@ chat.mount(app, { limit });
 
 app.use('/api', (req, res) => bad(res, 'NOT_FOUND', 404));
 
+/* ───────────── health check (cheap, no DB) ───────────── */
+app.get('/healthz', (req, res) => res.type('text/plain').send('ok'));
+
 /* ───────────── static site ───────────── */
 app.use(express.static(PUBLIC, { extensions: ['html'], maxAge: process.env.NODE_ENV === 'production' ? '7d' : 0 }));
 app.use((req, res) => res.status(404).sendFile(path.join(PUBLIC, '404.html')));
@@ -447,4 +451,11 @@ app.use((req, res) => res.status(404).sendFile(path.join(PUBLIC, '404.html')));
 app.listen(PORT, () => {
   console.log(`\n  STARC◆RE  →  ${BASE_URL}`);
   console.log(`  payment: ${payments.publicConfig().provider} · mail: ${process.env.SMTP_HOST ? 'SMTP' : 'outbox (no SMTP configured)'}\n`);
+  // Keep-alive: free hosts (Render Free) sleep after 15 min without inbound traffic, which also wipes
+  // the SQLite file. Pinging our own public URL every 10 min keeps one free service awake (~744 h/month < 750 h).
+  const publicUrl = (process.env.BASE_URL || process.env.RENDER_EXTERNAL_URL || '').replace(/\/$/, '');
+  if (process.env.KEEP_ALIVE === '1' && /^https:\/\//.test(publicUrl)) {
+    setInterval(() => fetch(`${publicUrl}/healthz`).catch(() => {}), 10 * 60e3).unref();
+    console.log(`  keep-alive: ${publicUrl}/healthz every 10 min`);
+  }
 });

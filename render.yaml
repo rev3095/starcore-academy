@@ -12,12 +12,16 @@ services:
     # BASE_URL falls back to the address Render assigns; seed.js only fills empty tables
     # (store products, community boards, admin account).
     startCommand: export BASE_URL="${BASE_URL:-$RENDER_EXTERNAL_URL}"; node server/seed.js && node server/index.js
-    healthCheckPath: /
+    healthCheckPath: /healthz
     envVars:
       - key: NODE_VERSION
         value: "24"
       - key: NODE_ENV
         value: production
+      - key: KEEP_ALIVE        # self-ping every 10 min so the free instance doesn't sleep (uses ~744 of 750 free h/month)
+        value: "1"
+      - key: DEMO_MODE         # shows the "preview site — data may reset" notice
+        value: "1"
       - key: SESSION_SECRET
         generateValue: true
       - key: ADMIN_EMAIL

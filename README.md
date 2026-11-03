@@ -74,9 +74,30 @@ npm start                 # → http://localhost:3000
 - `_source/store_products.json`: 스토어 상품 데이터
 - 웹용으로 최적화한 이미지(17MB, WebP)는 `public/img/`에 있으며 `python tools/build_assets.py`로 다시 만들 수 있습니다(Pillow·numpy 필요).
 
-## 7. 배포 (추후)
-- Node 서버를 실행할 수 있는 곳이면 어디든 됩니다(Render, Railway, Fly.io, AWS Lightsail, 국내 VPS 등).
-- `data/` 폴더는 **영구 저장소**에 두어야 합니다(SQLite DB).
+## 7. 배포
+
+### 지금: 무료 미리보기 (Render Free + `render.yaml`)
+1. https://dashboard.render.com 에서 GitHub 계정으로 가입하고 로그인합니다.
+2. **New → Blueprint**를 누르고 `rev3095/starcore-academy` 저장소를 선택합니다(처음이면 Render GitHub 앱에 저장소 접근 권한을 줍니다).
+3. `ADMIN_PASSWORD`에 관리자 비밀번호를 입력하고 **Apply**를 누릅니다. 3~5분 뒤 `https://starcore-xxxx.onrender.com` 형태의 주소가 생깁니다.
+4. 무료 플랜의 단점을 줄이는 설정이 기본으로 들어 있습니다.
+   - `KEEP_ALIVE=1`: 10분마다 자기 주소를 호출해 15분 무접속 슬립(첫 접속 약 1분 지연)을 막습니다. 서비스 1개가 한 달 약 744시간을 쓰며, 무료 한도 750시간 안입니다. 같은 계정에 무료 서비스를 하나 더 만들면 한도를 넘으니 주의하세요.
+   - `DEMO_MODE=1`: 화면 모서리에 "미리보기 사이트, 입력 정보는 초기화될 수 있음" 안내를 띄웁니다.
+   - 무료 플랜은 디스크가 저장되지 않습니다. 재배포하거나 재시작하면 DB가 초기화되고, 상품·게시판·관리자 계정은 자동으로 다시 만들어집니다. 실제 상담 접수를 받기 전에는 아래 유료 플랜으로 옮기세요.
+   - 메일 알림이 필요하면 Render 대시보드에 `SMTP_*`와 `INQUIRY_TO`를 추가합니다.
+
+### 이후: 소액 유료 (추천 순)
+| 플랜 | 월 비용(대략) | 장점 | 비고 |
+|---|---|---|---|
+| **Render Starter + Persistent Disk 1GB** | $7 + $0.25 ≈ **월 1만 원** | 지금 설정 그대로. 슬립 없음, DB 영구 보존, 싱가포르 리전 | `render.yaml`에서 `plan: starter`, `disk:`(mountPath `/opt/render/project/src/data`, 1GB)만 추가하고 `KEEP_ALIVE`·`DEMO_MODE`는 0으로 |
+| Railway Hobby | $5 (사용량 $5 포함) | 볼륨 포함, 배포가 간편 | 트래픽이 늘면 사용량만큼 추가 과금 |
+| Fly.io (도쿄 nrt) | 약 $3~5 | 한국과 가장 가까운 리전, 저렴 | 설정·운영 난이도가 조금 높음 |
+- 도메인: 이미 가진 `starcore.team`을 연결하면 됩니다(DNS 설정만, 추가 비용 없음). 처음에는 `new.starcore.team` 같은 서브도메인으로 시작하는 것을 추천합니다.
+- 메일: Gmail SMTP(무료, 하루 약 500통) 또는 Resend 등 무료 플랜
+- 결제: 토스페이먼츠 가맹 계약 후 실결제 키로 교체(월 고정비 없음, 건당 수수료)
+
+### 공통
+- Node 서버를 실행할 수 있는 곳이면 어디든 됩니다. `data/` 폴더는 **영구 저장소**에 두어야 합니다(SQLite DB).
 - `.env` 설정: `NODE_ENV=production`, `BASE_URL=https://도메인`, `SESSION_SECRET`(긴 무작위 문자열), 관리자 비밀번호 변경
 - HTTPS 필수(보안 쿠키·결제). 프록시 뒤에서는 SSE(실시간 상담)를 위해 버퍼링을 끄세요(nginx: `proxy_buffering off`).
 

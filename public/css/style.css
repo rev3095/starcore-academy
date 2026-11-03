@@ -732,6 +732,11 @@ fieldset.field-l { border: 0; margin: 0; padding: 0; min-width: 0; }
 .presence::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--mint-500); }
 @media (max-width: 860px) { .chat-admin { grid-template-columns: 1fr; height: auto; } .chat-list { max-height: 260px; border-right: 0; border-bottom: 1px solid var(--line); } .chat-pane { height: 560px; } }
 
+.demo-note { position: fixed; left: 20px; bottom: 24px; z-index: 79; max-width: min(420px, calc(100% - 120px)); display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px 10px 12px; border-radius: 14px; background: rgba(255,255,255,.96); box-shadow: var(--shadow), 0 0 0 1px var(--line); font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+.demo-note .tag { flex: none; font-family: var(--f-mono); font-size: 10px; font-weight: 600; letter-spacing: .1em; padding: 2px 7px; border-radius: 6px; background: var(--mint-100); color: var(--mint-700); margin-top: 1px; }
+.demo-note button { flex: none; border: 0; background: none; font-size: 16px; line-height: 1; color: var(--faint); padding: 0 2px; }
+@media (max-width: 860px) { .demo-note { left: 12px; bottom: 90px; max-width: calc(100% - 24px); } }
+
 /* ---------- reveal on scroll ---------- */
 .reveal { opacity: 0; transform: translateY(24px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
 .reveal.is-in { opacity: 1; transform: none; }
