@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>STARCORE — K-POP 아이돌 오디션 아카데미 | 스타코어</title>
+  <meta name="description" content="스타코어 아카데미 — 2013년부터 K-POP 아이돌 오디션을 설계하는 곳. 누적 오디션 합격 27,864건+, 매달 기획사 내방오디션, 60–70개 기획사가 참여하는 공연형 연합오디션.">
+  <meta property="og:title" content="STARCORE — K-POP Audition Academy">
+  <meta property="og:description" content="별이 되는 지름길, STARCORE. 누적 오디션 합격 27,864건+">
+  <meta property="og:image" content="/img/academy/ac01.webp">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/img/brand/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="is-home" data-page="home">
+  <div id="site-header"></div>
+
+  <main>
+    <!-- HERO : brand only + partner logos in the whitespace, ASCII 3D backdrop -->
+    <section class="hero" id="top" aria-label="STARCORE">
+      <canvas class="ascii-canvas" id="ascii" aria-hidden="true"></canvas>
+      <div class="hero-partners" id="hero-partners" aria-label="Entertainment partners"></div>
+      <div class="hero-center">
+        <div class="inner">
+          <h1 class="sr-only">STARCORE 스타코어 아카데미 — K-POP 아이돌 오디션 아카데미</h1>
+          <div id="hero-logo"></div>
+          <p class="hero-caption">K-POP Audition Academy · Since 2013</p>
+        </div>
+      </div>
+      <a class="scroll-cue" href="#pass-history"><span data-i18n="home.scroll">SCROLL</span><i></i></a>
+    </section>
+
+    <!-- PASS HISTORY by year -->
+    <section class="section" id="pass-history">
+      <div class="container">
+        <div class="sec-head reveal">
+          <div>
+            <p class="eyebrow">Pass History</p>
+            <h2 class="h1" data-i18n="home.ph.title">합격으로 증명합니다</h2>
+          </div>
+          <p class="lead" data-i18n="home.ph.lead"></p>
+        </div>
+        <div class="counter-wrap reveal">
+          <div>
+            <p class="big-count"><span id="count">27,864</span><sup>+</sup></p>
+            <p class="big-count-label" data-i18n="home.ph.count">누적 오디션 합격 건수</p>
+          </div>
+          <p class="muted mono" style="font-size:13px" data-i18n="home.ph.since"></p>
+        </div>
+        <div id="periods"></div>
+      </div>
+    </section>
+
+    <!-- FINAL PASSES (agency names only) -->
+    <section class="section paper tight" id="final-pass">
+      <div class="container">
+        <div class="sec-head reveal" style="margin-bottom:36px">
+          <div><p class="eyebrow">Final Pass</p><h3 class="h2" data-i18n="home.ph.final">최종 합격 기획사</h3></div>
+          <p class="muted" style="max-width:30em;font-size:14px" data-i18n="home.ph.finalNote"></p>
+        </div>
+      </div>
+      <div class="marquee reveal" style="--speed:110s"><div class="marquee-track" id="mq1"></div></div>
+      <div class="marquee reverse reveal" style="--speed:120s;margin-top:12px"><div class="marquee-track" id="mq2"></div></div>
+    </section>
+
+    <!-- ALUMNI -->
+    <section class="section" id="alumni">
+      <div class="container">
+        <div class="sec-head reveal">
+          <div><p class="eyebrow">Alumni</p><h3 class="h2" data-i18n="home.ph.alumni">스타코어 출신 아티스트</h3></div>
+        </div>
+        <div class="alumni-row" id="alumni-row"></div>
+        <div class="center reveal" style="margin-top:64px">
+          <a class="btn btn-lg" href="/passers"><span data-i18n="home.ph.more">더 많은 합격자 확인하기</span>
+            <svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONSULT CTA -->
+    <section class="section tight" id="consult" style="padding-top:0">
+      <div class="container">
+        <div class="cta-band reveal">
+          <div>
+            <p class="eyebrow">Consultation</p>
+            <h2 class="h1" data-i18n-html="home.cta.title">당신의 데뷔 로드맵,<br>지금 함께 설계해요</h2>
+            <p class="lead" data-i18n="home.cta.lead"></p>
+            <div class="btn-row" style="margin-top:32px">
+              <a class="btn btn-mint btn-lg" href="/contact"><span data-i18n="c.consult">상담 문의하기</span>
+                <svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+              <button class="btn btn-ghost btn-lg" type="button" data-livechat data-i18n="c.live">실시간 채팅 상담</button>
+              <a class="btn btn-ghost btn-lg" id="cta-tel">02-2038-0081</a>
+            </div>
+            <div class="hours">
+              <div><b data-i18n="f.hours">상담 가능 시간</b><span data-i18n="f.weekday"></span></div>
+              <div><b>&nbsp;</b><span data-i18n="f.sat"></span></div>
+              <div><b>&nbsp;</b><span data-i18n="f.closed"></span></div>
+            </div>
+          </div>
+          <img class="otter" src="/img/brand/otter.png" alt="" width="170" height="170">
+          <pre class="ascii-deco" aria-hidden="true">  .   *        .      +
+     .    ·  ◆   .  ·      *
+  *   .   ·    .     .  ·
+        +    .    *   .</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script type="module" src="/js/pages/home.js"></script>
+</body>
+</html>

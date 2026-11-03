@@ -1,0 +1,26 @@
+# Render Blueprint — temporary free hosting (https://<name>.onrender.com).
+# Free plan notes: the service sleeps after ~15 min idle (first visit then takes ~30–60 s),
+# and the disk is not persistent: data/starcore.db (inquiries, chat, orders, sign-ups) resets on
+# every redeploy/restart. Move to a paid plan with a disk (or another host) before real launch.
+services:
+  - type: web
+    name: starcore
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --omit=dev
+    # BASE_URL falls back to the address Render assigns; seed.js only fills empty tables
+    # (store products, community boards, admin account).
+    startCommand: export BASE_URL="${BASE_URL:-$RENDER_EXTERNAL_URL}"; node server/seed.js && node server/index.js
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: admin@starcore.team
+      - key: ADMIN_PASSWORD
+        sync: false # entered by you in the Render dashboard; never committed

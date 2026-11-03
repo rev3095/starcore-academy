@@ -1,0 +1,668 @@
+[
+ {
+  "id": 30120,
+  "name": "2026.07 Starcore Camp [ENGLISH]",
+  "price": 2500000,
+  "regular_price": 2500000,
+  "categories": [],
+  "in_stock": true,
+  "image_src": "2026/03/2026년-7월-상품-5.jpg"
+ },
+ {
+  "id": 30119,
+  "name": "2026.07 Starcore Camp [中國語]",
+  "price": 2500000,
+  "regular_price": 2500000,
+  "categories": [],
+  "in_stock": true,
+  "image_src": "2026/03/2026년-7월-상품-4.jpg"
+ },
+ {
+  "id": 30118,
+  "name": "2026.07 Starcore Camp [日本語]",
+  "price": 2500000,
+  "regular_price": 2500000,
+  "categories": [],
+  "in_stock": true,
+  "image_src": "2026/03/2026년-7월-상품-3.jpg"
+ },
+ {
+  "id": 30116,
+  "name": "2026.07 Starcore Camp [한국어]",
+  "price": 2500000,
+  "regular_price": 2500000,
+  "categories": [],
+  "in_stock": true,
+  "image_src": "2026/03/2026년-7월-상품-2.jpg"
+ },
+ {
+  "id": 29951,
+  "name": "2026.07 Starcore Camp_Add parents",
+  "price": 2500000,
+  "regular_price": 2500000,
+  "categories": [],
+  "in_stock": true,
+  "image_src": "2026/03/2026년-7월-상품-1.jpg"
+ },
+ {
+  "id": 28534,
+  "name": "스타코어 오프라인 클래스 _ 기초&입문반",
+  "price": 520000,
+  "regular_price": 520000,
+  "categories": [
+   "오프라인"
+  ],
+  "in_stock": true,
+  "image_src": "2024/04/스타코어-로고new1.png"
+ },
+ {
+  "id": 28130,
+  "name": "2025년 23TH 스타코어 페스티벌 신청 [04 댄스+보컬 FULL 패키지]",
+  "price": 520000,
+  "regular_price": 660000,
+  "categories": [
+   "페스티벌"
+  ],
+  "in_stock": true,
+  "image_src": "2025/09/11월-페스티벌.jpg"
+ },
+ {
+  "id": 28129,
+  "name": "2025년 23TH 스타코어 페스티벌 신청 [03 보컬 퍼포먼스 패키지]",
+  "price": 350000,
+  "regular_price": 560000,
+  "categories": [
+   "페스티벌"
+  ],
+  "in_stock": true,
+  "image_src": "2025/09/11월-페스티벌-5.jpg"
+ },
+ {
+  "id": 28128,
+  "name": "2025년 23TH 스타코어 페스티벌 신청 [02 댄스 퍼포먼스 패키지]",
+  "price": 370000,
+  "regular_price": 560000,
+  "categories": [
+   "페스티벌"
+  ],
+  "in_stock": true,
+  "image_src": "2025/09/11월-페스티벌-3.jpg"
+ },
+ {
+  "id": 28120,
+  "name": "2025년 23TH 스타코어 페스티벌 신청 [01 페스티벌 기본 패키지]",
+  "price": 109000,
+  "regular_price": 560000,
+  "categories": [
+   "페스티벌"
+  ],
+  "in_stock": true,
+  "image_src": "2025/09/11월-페스티벌-2.jpg"
+ },
+ {
+  "id": 28119,
+  "name": "스타코어 오프라인 클래스 _ 오디션B반",
+  "price": 600000,
+  "regular_price": 600000,
+  "categories": [
+   "오프라인"
+  ],
+  "in_stock": true,
+  "image_src": "2024/04/스타코어-로고new1.png"
+ },
+ {
+  "id": 27772,
+  "name": "스타코어 오프라인 클래스 _ 오디션C반",
+  "price": 480000,
+  "regular_price": 480000,
+  "categories": [
+   "오프라인"
+  ],
+  "in_stock": true,
+  "image_src": "2024/04/스타코어-로고new1.png"
+ },
+ {
+  "id": 27036,
+  "name": "2025년 7월 스타코어 캠프 OPEN !!",
+  "price": 1700000,
+  "regular_price": 1700000,
+  "categories": [],
+  "in_stock": false,
+  "image_src": "2025/03/2025년-7월-글로벌-캠프-가이드북-1-1-e1742459534381.jpg"
+ },
+ {
+  "id": 26378,
+  "name": "YELLOW.D와 함께 배우는 ‘HIPHOP BASIC’ (수강생용)",
+  "price": 59000,
+  "regular_price": 59000,
+  "categories": [],
+  "in_stock": true,
+  "image_src": "2023/05/플랫폼-강의썸네일-5.jpg"
+ },
+ {
+  "id": 26158,
+  "name": "2025년 2월 스타코어 캠프 OPEN !!",
+  "price": 1700000,
+  "regular_price": 1700000,
+  "categories": [],
+  "in_stock": false,
+  "image_src": "2024/10/한국-2025년-2월-글로벌-캠프-가이드북-1.jpg"
+ },
+ {
+  "id": 25471,
+  "name": "페스티벌 헤어&메이크업 + 추가무대 1무대",
+  "price": 210000,
+  "regular_price": 210000,
+  "categories": [
+   "페스티벌"
+  ],
+  "in_stock": false,
+  "image_src": "2024/04/스타코어-로고new1.png"
+ },
+ {
+  "id": 25362,
+  "name": "2024년 20TH 스타코어 페스티벌 신청 [01 페스티벌 기본 패키지]",
+  "price": 109000,
+  "regular_price": 560000,
+  "categories": [
+   "페스티벌"
+  ],
+  "in_stock": false,
+  "image_src": "2024/08/제목을-입력하세요-2.jpg"
+ },
+ {
+  "id": 25360,
+  "name": "2024년 20TH 스타코어 페스티벌 신청 [02 기본+스타일링 패키지]",
+  "price": 179000,
+  "regular_price": 560000,
+  "categories": [
+   "페스티벌"
+  ],
+  "in_stock": false,
+  "image_src": "2024/08/제목을-입력하세요-3.jpg"
+ },
+ {
+  "id": 25358,
+  "name": "2024년 20TH 스타코어 페스티벌 신청 [03 댄스 퍼포먼스 패키지]",
+  "price": 350000,
+  "regular_price": 560000,
+  "categories": [
+   "페스티벌"
+  ],
+  "in_stock": false,
+  "image_src": "2024/08/제목을-입력하세요-4.jpg"
+ },
+ {
+  "id": 25354,
+  "name": "2024년 20TH 스타코어 페스티벌 신청 [04 보컬 퍼포먼스 패키지]",
+  "price": 350000,
+  "regular_price": 560000,
+  "categories": [
+   "페스티벌"
+  ],
+  "in_stock": false,
+  "image_src": "2024/08/제목을-입력하세요-5.jpg"
+ },
+ {
+  "id": 25351,
+  "name": "2024년 20TH 스타코어 페스티벌 신청 [05 댄스+보컬 FULL 패키지]",
+  "price": 509000,
+  "regular_price": 560000,
+  "categories": [
+   "페스티벌"
+  ],
+  "in_stock": false,
+  "image_src": "2024/08/제목을-입력하세요-6.jpg"
+ },
+ {
+  "id": 25082,
+  "name": "스타코어 오프라인 클래스 _ 오디션A반",
+  "price": 560000,
+  "regular_price": 560000,
+  "categories": [
+   "오프라인"
+  ],
+  "in_stock": true,
+  "image_src": "2024/04/스타코어-로고new1.png"
+ },
+ {
+  "id": 24393,
+  "name": "VERRI와 함께 배우는 ‘GIRLS HIPHOP MIDDLE’ [수강생 전용]",
+  "price": 0,
+  "regular_price": 0,
+  "categories": [],
+  "in_stock": true,
+  "image_src": "2023/07/플랫폼-강의썸네일-11.jpg"
+ },
+ {
+  "id": 23806,
+  "name": "2VIC과 함께 배우는 ‘DANCE 기본기’ [수강생 전용]",
+  "price": 59000,
+  "regular_price": 59000,
+  "categories": [],
+  "in_stock": true,
+  "image_src": "2023/05/플랫폼-강의썸네일-4.jpg"
+ },
+ {
+  "id": 23744,
+  "name": "스타코어 개인결제상품_개인레슨",
+  "price": 450000,
+  "regular_price": 450000,
+  "categories": [
+   "오프라인"
+  ],
+  "in_stock": true,
+  "image_src": "2024/04/스타코어-로고new1.png"
+ },
+ {
+  "id": 23604,
+  "name": "JAVE와 함께 배우는 ‘AUDITION BASIC’_수강생용",
+  "price": 59000,
+  "regular_price": 59000,
+  "categories": [],
+  "in_stock": true,
+  "image_src": "2023/05/플랫폼-강의썸네일-2.jpg"
+ },
+ {
+  "id": 23495,
+  "name": "2024년 19TH 스타코어 페스티벌 신청 [01 페스티벌 기본 패키지]",
+  "price": 109000,
+  "regular_price": 560000,
+  "categories": [
+   "페스티벌"
+  ],
+  "in_stock": false,
+  "image_src": "2024/03/19TH-페스티벌-2-1.jpg"
+ },
+ {
+  "id": 23494,
+  "name": "2024년 19TH 스타코어 페스티벌 신청 [02 기본+스타일링 패키지]",
+  "price": 179000,
+  "regular_price": 560000,
+  "categories": [
+   "페스티벌"
+  ],
+  "in_stock": false,
+  "image_src": "2024/03/19TH-페스티벌-3-1.jpg"
+ },
+ {
+  "id": 23493,
+  "name": "2024년 19TH 스타코어 페스티벌 신청 [03 댄스 퍼포먼스 패키지]",
+  "price": 350000,
+  "regular_price": 560000,
+  "categories": [
+   "페스티벌"
+  ],
+  "in_stock": false,
+  "image_src": "2024/03/19TH-페스티벌-4-1.jpg"
+ },
+ {
+  "id": 23492,
+  "name": "2024년 19TH 스타코어 페스티벌 신청 [04 보컬 퍼포먼스 패키지]",
+  "price": 350000,
+  "regular_price": 560000,
+  "categories": [
+   "페스티벌"
+  ],
+  "in_stock": false,
+  "image_src": "2024/03/19TH-페스티벌-5-1.jpg"
+ },
+ {
+  "id": 23484,
+  "name": "2024년 19TH 스타코어 페스티벌 신청 [05 댄스+보컬 FULL 패키지]",
+  "price": 509000,
+  "regular_price": 560000,
+  "categories": [
+   "페스티벌"
+  ],
+  "in_stock": false,
+  "image_src": "2024/03/19TH-페스티벌-6.jpg"
+ },
+ {
+  "id": 23073,
+  "name": "STARCORE ON-LINE AUDITION CLASS_수강생용",
+  "price": 280000,
+  "regular_price": 360000,
+  "categories": [
+   "SALE"
+  ],
+  "in_stock": false,
+  "image_src": "2024/02/10월-온오프라인-1.jpg"
+ },
+ {
+  "id": 22909,
+  "name": "VERRI와 함께 배우는 ‘GIRLS HIPHOP BASIC’ [ 수강생 전용 ]",
+  "price": 0,
+  "regular_price": 0,
+  "categories": [],
+  "in_stock": true,
+  "image_src": "2023/07/플랫폼-강의썸네일-12.jpg"
+ },
+ {
+  "id": 22529,
+  "name": "※ 2024 ALL PASS PROJECT EVENT ※",
+  "price": 0,
+  "regular_price": 260000,
+  "categories": [],
+  "in_stock": false,
+  "image_src": "2024/04/이벤트-강의-상품-썸네일.jpg"
+ },
+ {
+  "id": 22006,
+  "name": "2024년 18TH 스타코어 페스티벌 신청 [페스티벌 FULL 패키지]",
+  "price": 489000,
+  "regular_price": 530000,
+  "categories": [
+   "페스티벌"
+  ],
+  "in_stock": false,
+  "image_src": "2023/12/18th-페스티벌-상품-5.jpg"
+ },
+ {
+  "id": 22004,
+  "name": "2024년 18TH 스타코어 페스티벌 신청 [기본+보컬 퍼포먼스 클래스]",
+  "price": 330000,
+  "regular_price": 399000,
+  "categories": [
+   "페스티벌"
+  ],
+  "in_stock": false,
+  "image_src": "2023/12/18th-페스티벌-상품-4.jpg"
+ },
+ {
+  "id": 22002,
+  "name": "2024년 18TH 스타코어 페스티벌 신청 [기본+댄스 퍼포먼스 클래스]",
+  "price": 330000,
+  "regular_price": 399000,
+  "categories": [
+   "페스티벌"
+  ],
+  "in_stock": false,
+  "image_src": "2023/12/18th-페스티벌-상품-3.jpg"
+ },
+ {
+  "id": 22000,
+  "name": "2024년 18TH 스타코어 페스티벌 신청 [기본+스타일링 클래스]",
+  "price": 159000,
+  "regular_price": 159000,
+  "categories": [
+   "페스티벌"
+  ],
+  "in_stock": false,
+  "image_src": "2023/12/18th-페스티벌-상품-2.jpg"
+ },
+ {
+  "id": 21994,
+  "name": "2024년 18TH 스타코어 페스티벌 신청 [기본]",
+  "price": 89000,
+  "regular_price": 89000,
+  "categories": [
+   "페스티벌"
+  ],
+  "in_stock": false,
+  "image_src": "2023/12/18th-페스티벌-상품-1.jpg"
+ },
+ {
+  "id": 21410,
+  "name": "[특가] ONLINE DANCE CLASS",
+  "price": 120000,
+  "regular_price": 260000,
+  "categories": [
+   "SALE"
+  ],
+  "in_stock": true,
+  "image_src": "2023/10/온라-클래스.jpg"
+ },
+ {
+  "id": 21398,
+  "name": "[회원 전용] ONLINE DANCE CLASS",
+  "price": 0,
+  "regular_price": 0,
+  "categories": [
+   "SALE"
+  ],
+  "in_stock": true,
+  "image_src": "2023/10/온라인-클래스.jpg"
+ },
+ {
+  "id": 20423,
+  "name": "2023년 17TH 스타코어 페스티벌 신청 [FULL 패키지]",
+  "price": 359000,
+  "regular_price": 359000,
+  "categories": [
+   "페스티벌"
+  ],
+  "in_stock": false,
+  "image_src": "2023/08/플랫폼-17페스티벌-4.jpg"
+ },
+ {
+  "id": 20422,
+  "name": "2023년 17TH 스타코어 페스티벌 신청 [기본+퍼포먼스 트레이닝]",
+  "price": 289000,
+  "regular_price": 289000,
+  "categories": [
+   "페스티벌"
+  ],
+  "in_stock": false,
+  "image_src": "2023/08/플랫폼-17페스티벌-3.jpg"
+ },
+ {
+  "id": 20421,
+  "name": "2023년 17TH 스타코어 페스티벌 신청 [기본+스타일링 클래스]",
+  "price": 159000,
+  "regular_price": 159000,
+  "categories": [
+   "페스티벌"
+  ],
+  "in_stock": false,
+  "image_src": "2023/08/플랫폼-17페스티벌-2.jpg"
+ },
+ {
+  "id": 20420,
+  "name": "2023년 17TH 스타코어 페스티벌 신청 [기본]",
+  "price": 89000,
+  "regular_price": 89000,
+  "categories": [
+   "페스티벌"
+  ],
+  "in_stock": false,
+  "image_src": "2023/08/플랫폼-17페스티벌-1.jpg"
+ },
+ {
+  "id": 20129,
+  "name": "MILLLERZ와 함께 배우는 ‘POPPIN ADVANCED’",
+  "price": 59000,
+  "regular_price": 59000,
+  "categories": [],
+  "in_stock": true,
+  "image_src": "2023/07/플랫폼-강의썸네일-15.jpg"
+ },
+ {
+  "id": 20128,
+  "name": "MILLLERZ와 함께 배우는 ‘POPPIN MIDDLE’",
+  "price": 59000,
+  "regular_price": 59000,
+  "categories": [],
+  "in_stock": true,
+  "image_src": "2023/07/플랫폼-강의썸네일-14-1.jpg"
+ },
+ {
+  "id": 20124,
+  "name": "MILLLERZ와 함께 배우는 ‘POPPIN BASIC’",
+  "price": 59000,
+  "regular_price": 59000,
+  "categories": [],
+  "in_stock": true,
+  "image_src": "2023/07/플랫폼-강의썸네일-13-1.jpg"
+ },
+ {
+  "id": 20122,
+  "name": "VERRI와 함께 배우는 ‘GIRLS HIPHOP ADVANCED’",
+  "price": 59000,
+  "regular_price": 59000,
+  "categories": [],
+  "in_stock": true,
+  "image_src": "2023/07/플랫폼-강의썸네일-10.jpg"
+ },
+ {
+  "id": 20120,
+  "name": "VERRI와 함께 배우는 ‘GIRLS HIPHOP MIDDLE’",
+  "price": 59000,
+  "regular_price": 59000,
+  "categories": [],
+  "in_stock": true,
+  "image_src": "2023/07/플랫폼-강의썸네일-11.jpg"
+ },
+ {
+  "id": 20109,
+  "name": "VERRI와 함께 배우는 ‘GIRLS HIPHOP BASIC’",
+  "price": 59000,
+  "regular_price": 59000,
+  "categories": [],
+  "in_stock": true,
+  "image_src": "2023/07/플랫폼-강의썸네일-12.jpg"
+ },
+ {
+  "id": 20107,
+  "name": "DASH와 함께 배우는 ‘CHOREOGRAPHY ADVANCED’",
+  "price": 59000,
+  "regular_price": 59000,
+  "categories": [],
+  "in_stock": true,
+  "image_src": "2023/07/플랫폼-강의썸네일-14.jpg"
+ },
+ {
+  "id": 20105,
+  "name": "DASH와 함께 배우는 ‘CHOREOGRAPHY MIDDLE’",
+  "price": 59000,
+  "regular_price": 59000,
+  "categories": [],
+  "in_stock": true,
+  "image_src": "2023/07/플랫폼-강의썸네일-17.jpg"
+ },
+ {
+  "id": 20103,
+  "name": "DASH와 함께 배우는 ‘CHOREOGRAPHY BASIC’",
+  "price": 59000,
+  "regular_price": 59000,
+  "categories": [],
+  "in_stock": true,
+  "image_src": "2023/07/플랫폼-강의썸네일.jpg"
+ },
+ {
+  "id": 16452,
+  "name": "WHALE와 함께 배우는 ‘BREAKING MIDDLE’",
+  "price": 59000,
+  "regular_price": 59000,
+  "categories": [],
+  "in_stock": true,
+  "image_src": "2023/05/플랫폼-강의썸네일-8-1.jpg"
+ },
+ {
+  "id": 16447,
+  "name": "WHALE와 함께 배우는 ‘BREAKING BASIC’",
+  "price": 59000,
+  "regular_price": 59000,
+  "categories": [],
+  "in_stock": true,
+  "image_src": "2023/05/플랫폼-강의썸네일-7.jpg"
+ },
+ {
+  "id": 16441,
+  "name": "MOVE ME와 함께 배우는 ‘WAACKING BASIC’",
+  "price": 59000,
+  "regular_price": 59000,
+  "categories": [],
+  "in_stock": true,
+  "image_src": "2023/05/플랫폼-강의썸네일-6.jpg"
+ },
+ {
+  "id": 16435,
+  "name": "YELLOW.D와 함께 배우는 ‘HIPHOP BASIC’",
+  "price": 59000,
+  "regular_price": 59000,
+  "categories": [],
+  "in_stock": true,
+  "image_src": "2023/05/플랫폼-강의썸네일-5.jpg"
+ },
+ {
+  "id": 16428,
+  "name": "2VIC과 함께 배우는 ‘DANCE 기본기’",
+  "price": 59000,
+  "regular_price": 59000,
+  "categories": [],
+  "in_stock": true,
+  "image_src": "2023/05/플랫폼-강의썸네일-4.jpg"
+ },
+ {
+  "id": 16427,
+  "name": "JAVE와 함께 배우는 ‘AUDITION MIDDLE’",
+  "price": 59000,
+  "regular_price": 59000,
+  "categories": [],
+  "in_stock": false,
+  "image_src": "2023/05/플랫폼-강의썸네일-3-2.jpg"
+ },
+ {
+  "id": 16422,
+  "name": "JAVE와 함께 배우는 ‘AUDITION BASIC’",
+  "price": 59000,
+  "regular_price": 59000,
+  "categories": [],
+  "in_stock": true,
+  "image_src": "2023/05/플랫폼-강의썸네일-2.jpg"
+ },
+ {
+  "id": 16416,
+  "name": "BELLA와 함께 배우는 ‘HEEL CHOREO’",
+  "price": 59000,
+  "regular_price": 59000,
+  "categories": [],
+  "in_stock": true,
+  "image_src": "2023/05/플랫폼-강의썸네일-1.jpg"
+ },
+ {
+  "id": 16183,
+  "name": "2023년 16TH 스타코어 페스티벌 신청 [FULL 패키지]",
+  "price": 359000,
+  "regular_price": 359000,
+  "categories": [
+   "페스티벌"
+  ],
+  "in_stock": false,
+  "image_src": "2023/04/플랫폼-페스티벌-배너.jpg"
+ },
+ {
+  "id": 16182,
+  "name": "2023년 16TH 스타코어 페스티벌 신청 [기본+퍼포먼스 트레이닝]",
+  "price": 289000,
+  "regular_price": 289000,
+  "categories": [
+   "페스티벌"
+  ],
+  "in_stock": false,
+  "image_src": "2023/04/플랫폼-페스티벌-배너.jpg"
+ },
+ {
+  "id": 16181,
+  "name": "2023년 16TH 스타코어 페스티벌 신청 [기본+스타일링 클래스]",
+  "price": 159000,
+  "regular_price": 159000,
+  "categories": [
+   "페스티벌"
+  ],
+  "in_stock": false,
+  "image_src": "2023/04/플랫폼-페스티벌-배너.jpg"
+ },
+ {
+  "id": 16169,
+  "name": "2023년 16TH 스타코어 페스티벌 신청 [기본]",
+  "price": 89000,
+  "regular_price": 89000,
+  "categories": [
+   "페스티벌"
+  ],
+  "in_stock": false,
+  "image_src": "2023/04/플랫폼-페스티벌-배너.jpg"
+ }
+]

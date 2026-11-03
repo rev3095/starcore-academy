@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ABOUT — STARCORE 스타코어 아카데미</title>
+  <meta name="description" content="스타는 만들어지는 것이 아니라, 코어가 설계될 때 완성됩니다. 스타코어 아카데미 소개 · 트레이닝 시스템 · 강사진 · 오시는 길">
+  <link rel="icon" href="/img/brand/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-page="about">
+  <div id="site-header"></div>
+  <main>
+    <section class="page-hero">
+      <canvas class="ascii-canvas" aria-hidden="true"></canvas>
+      <div class="container">
+        <p class="eyebrow">About STARCORE</p>
+        <h1 class="h-display">ABOUT<small data-c="hero.sub"></small></h1>
+        <p class="lead" data-c="hero.lead"></p>
+      </div>
+    </section>
+
+    <div class="subnav"><div class="container" id="subnav"></div></div>
+
+    <section class="section" id="philosophy">
+      <div class="container narrow">
+        <p class="eyebrow">Philosophy</p>
+        <p class="manifesto reveal" data-c="manifesto"></p>
+        <div class="grid g2 reveal" style="margin-top:48px;gap:40px">
+          <p class="lead" data-c="philo1"></p>
+          <p class="lead" data-c="philo2"></p>
+        </div>
+      </div>
+      <div class="container" style="margin-top:80px"><div class="stat-grid reveal" id="stats"></div></div>
+    </section>
+
+    <section class="section paper" id="system">
+      <div class="container">
+        <div class="sec-head reveal"><div><p class="eyebrow">Training System</p><h2 class="h1" data-c="sys.title"></h2></div><p class="lead" data-c="sys.lead"></p></div>
+        <div id="methods"></div>
+      </div>
+    </section>
+
+    <section class="section" id="roadmap">
+      <div class="container">
+        <div class="sec-head reveal"><div><p class="eyebrow">Audition Roadmap</p><h2 class="h1" data-c="road.title"></h2></div><p class="lead" data-c="road.lead"></p></div>
+        <div class="roadmap reveal" id="road"></div>
+      </div>
+    </section>
+
+    <section class="section paper" id="people">
+      <div class="container">
+        <div class="sec-head reveal"><div><p class="eyebrow">Trainers</p><h2 class="h1" data-c="people.title"></h2></div><p class="lead" data-c="people.lead"></p></div>
+        <div class="directors" id="directors"></div>
+        <div class="chip-row" id="people-filter" style="margin-bottom:32px"></div>
+        <div class="people-grid" id="people-grid"></div>
+      </div>
+    </section>
+
+    <section class="section" id="partners">
+      <div class="container">
+        <div class="sec-head reveal"><div><p class="eyebrow">Partnership</p><h2 class="h1" data-c="partners.title"></h2></div><p class="lead" data-c="partners.lead"></p></div>
+        <div class="partner-grid reveal" id="partner-grid"></div>
+      </div>
+    </section>
+
+    <section class="section paper" id="gallery">
+      <div class="container">
+        <div class="sec-head reveal"><div><p class="eyebrow">Story</p><h2 class="h1" data-c="gallery.title"></h2></div><p class="lead" data-c="gallery.lead"></p></div>
+        <div class="gallery" id="gallery-grid"></div>
+      </div>
+    </section>
+
+    <section class="section" id="location">
+      <div class="container">
+        <div class="sec-head reveal"><div><p class="eyebrow">Location</p><h2 class="h1" data-c="loc.title"></h2></div></div>
+        <div class="location reveal">
+          <div class="map"><iframe id="map" title="map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+          <dl class="info-list" id="loc-info"></dl>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script type="module" src="/js/pages/about.js"></script>
+</body>
+</html>

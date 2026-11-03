@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P3 Voxel Otter · STARCORE BG</title>
+<link rel="icon" href="../assets/symbol.png">
+<link rel="stylesheet" href="shared/ui.css">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { C, DPR, EMBED, loop, pointer, scrollProgress, mountChrome, shapeMask } from './shared/brand.js';
+
+mountChrome({
+  code: 'P3', family: 'pixel', name: 'Voxel Otter',
+  tech: '이미지 → 픽셀 샘플링 → 3D 큐브(복셀) 인스턴싱. 수달 → 다이아몬드 → 로고로 모핑',
+  hint: '마우스: 복셀을 밀어냄 · 클릭: 흩어졌다 다시 모임 · assets/otter.png를 넣으면 실제 아이콘으로 교체',
+});
+
+// ---------- build voxel targets from brand masks ----------
+const SHAPES = [
+  { kind: 'otter', cols: 40, rows: 40, size: 4.8, layers: 3, palette: [C.deep, C.mint, C.mint, C.light] },
+  { kind: 'symbol', cols: 30, rows: 36, size: 4.6, layers: 4, palette: [C.mint, C.mint, C.light, C.deep] },
+  { kind: 'logo', cols: 104, rows: 20, size: 6.0, layers: 2, palette: null },
+];
+
+for (const s of SHAPES) {
+  const m = await shapeMask(s.kind, s.cols, s.rows, { pad: 0.02 });
+  const step = s.size / Math.max(s.cols, s.rows);
+  s.step = step;
+  s.points = [];
+  for (let y = 0; y < s.rows; y++) for (let x = 0; x < s.cols; x++) {
+    const i = y * s.cols + x;
+    if (m.cover[i] < 0.5) continue;
+    for (let l = 0; l < s.layers; l++) {
+      const color = s.palette
+        ? s.palette[Math.floor(((x * 7 + y * 13 + l * 5) % 11) / 11 * s.palette.length)]
+        : (m.mint[i] ? C.mint : C.ink);
+      s.points.push({
+        x: (x - s.cols / 2 + 0.5) * step,
+        y: -(y - s.rows / 2 + 0.5) * step,
+        z: (l - (s.layers - 1) / 2) * step,
+        color: new THREE.Color(color),
+      });
+    }
+  }
+  s.points.sort((a, b) => b.y - a.y + (a.x - b.x) * 0.01); // top-to-bottom so morphs sweep
+}
+const N = Math.max(...SHAPES.map((s) => s.points.length));
+
+// ---------- scene ----------
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('bg'), antialias: true });
+renderer.setPixelRatio(DPR);
+renderer.setClearColor(C.white);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+camera.position.set(0, 0, 13);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb8d8d8, 1.6));
+const key = new THREE.DirectionalLight(0xffffff, 2.2);
+key.position.set(-3, 4, 6);
+scene.add(key);
+
+const rig = new THREE.Group();
+scene.add(rig);
+const mesh = new THREE.InstancedMesh(
+  new THREE.BoxGeometry(1, 1, 1),
+  new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0 }),
+  N,
+);
+rig.add(mesh);
+
+// per-instance state
+const inst = Array.from({ length: N }, () => ({
+  delay: Math.random() * 0.45,
+  arc: new THREE.Vector3((Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3, Math.random() * 3),
+  off: new THREE.Vector3(),
+  vel: new THREE.Vector3(),
+  spin: Math.random() * Math.PI,
+}));
+// intro "shape": a loose cloud
+const cloud = { step: 0.1, points: Array.from({ length: N }, () => {
+  const v = new THREE.Vector3().randomDirection().multiplyScalar(3 + Math.random() * 4);
+  return { x: v.x, y: v.y, z: v.z, color: new THREE.Color(C.light) };
+}) };
+
+const target = (shape, i) => shape.points[i % shape.points.length];
+const visible = (shape, i) => i < shape.points.length;
+const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+
+const resize = () => {
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  // keep the shapes in the right half so the hero copy stays clear
+  const halfW = camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
+  rig.position.x = !EMBED && camera.aspect > 1.2 ? halfW * 0.42 : 0;
+  rig.position.y = !EMBED && camera.aspect <= 1.2 ? -1.6 : 0;
+  rig.scale.setScalar(camera.aspect < 0.8 ? 0.65 : camera.aspect <= 1.2 ? 0.8 : 1);
+};
+addEventListener('resize', resize);
+resize();
+
+// pointer → rig-local plane point
+const ray = new THREE.Raycaster();
+const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+const hit = new THREE.Vector3();
+const ndc = new THREE.Vector2();
+let lastClick = 0;
+
+const HOLD = 4.2, MORPH = 2.0, CYCLE = HOLD + MORPH;
+const dummy = new THREE.Object3D();
+const col = new THREE.Color();
+const tmp = new THREE.Vector3();
+
+loop((t, dt) => {
+  // timeline: cloud → otter → symbol → logo → otter …
+  const intro = 1.6;
+  let from, to, k;
+  if (t < intro) { from = cloud; to = SHAPES[0]; k = t / intro; }
+  else {
+    const tt = t - intro;
+    const idx = Math.floor(tt / CYCLE) % SHAPES.length;
+    const local = tt % CYCLE;
+    from = SHAPES[idx]; to = SHAPES[(idx + 1) % SHAPES.length];
+    k = local < HOLD ? 0 : (local - HOLD) / MORPH;
+  }
+
+  const s = EMBED ? 0 : scrollProgress();
+  rig.rotation.y += ((Math.sin(t * 0.45) * 0.55 + pointer.nx * 0.4 + s * 2.5) - rig.rotation.y) * 0.06;
+  rig.rotation.x += ((-pointer.ny * 0.25) - rig.rotation.x) * 0.06;
+
+  let px = 999, py = 999;
+  if (pointer.active) {
+    ndc.set(pointer.nx, pointer.ny);
+    ray.setFromCamera(ndc, camera);
+    if (ray.ray.intersectPlane(plane, hit)) { rig.worldToLocal(hit); px = hit.x; py = hit.y; }
+  }
+  const click = pointer.clicks[pointer.clicks.length - 1];
+  const burst = click && click.t !== lastClick;
+  if (burst) lastClick = click.t;
+
+  for (let i = 0; i < N; i++) {
+    const p = inst[i];
+    const ki = Math.min(1, Math.max(0, (k * 1.45 - p.delay)));
+    const e = ease(ki);
+    const a = target(from, i), b = target(to, i);
+    const x = a.x + (b.x - a.x) * e + p.arc.x * Math.sin(Math.PI * e);
+    const y = a.y + (b.y - a.y) * e + p.arc.y * Math.sin(Math.PI * e);
+    const z = a.z + (b.z - a.z) * e + p.arc.z * Math.sin(Math.PI * e);
+
+    // pointer repel spring
+    const dx = x - px, dy = y - py, d2 = dx * dx + dy * dy;
+    if (d2 < 1.8) {
+      const f = (1 - d2 / 1.8) * 0.06;
+      p.vel.x += dx * f; p.vel.y += dy * f; p.vel.z += f * 4;
+    }
+    if (burst) p.vel.add(tmp.set(x, y, z + 1).normalize().multiplyScalar(0.25 + Math.random() * 0.35));
+    p.vel.addScaledVector(p.off, -0.08).multiplyScalar(0.86);
+    p.off.add(p.vel);
+
+    const va = visible(from, i) ? 1 : 0, vb = visible(to, i) ? 1 : 0;
+    const scale = ((from.step + (to.step - from.step) * e) * 0.88) * (va + (vb - va) * e);
+    dummy.position.set(x + p.off.x, y + p.off.y, z + p.off.z);
+    const wob = Math.sin(Math.PI * e) + Math.min(1, p.off.length());
+    dummy.rotation.set(wob * p.spin, wob * p.spin * 0.7, 0);
+    dummy.scale.setScalar(scale);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(i, dummy.matrix);
+    col.copy(a.color).lerp(b.color, e);
+    mesh.setColorAt(i, col);
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+  mesh.instanceColor.needsUpdate = true;
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>STARCORE Layout Studio</title>
+  <link rel="icon" href="/public/img/brand/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="css/editor.css">
+</head>
+<body>
+  <header class="ed-top">
+    <div class="ed-brand"><span class="ed-dm"></span><b>STARCORE</b><span>Layout Studio</span></div>
+    <nav class="ed-pages" id="pages" aria-label="페이지"></nav>
+    <div class="ed-tools">
+      <div class="seg" id="devices" role="group" aria-label="디바이스">
+        <button data-dev="desktop" title="데스크톱 1440">Desktop</button><button data-dev="tablet" title="태블릿 834">Tablet</button><button data-dev="mobile" title="모바일 390">Mobile</button>
+      </div>
+      <div class="seg zoom" role="group" aria-label="줌">
+        <button id="zoom-out" title="축소 (−)">−</button><button id="zoom-fit" title="화면에 맞추기 (Shift+1)">Fit</button><span id="zoom-val">100%</span><button id="zoom-in" title="확대 (+)">+</button>
+      </div>
+      <label class="tgl" title="히어로 3D 픽셀 배경을 실시간으로 실행"><input type="checkbox" id="live-bg" checked><span>3D 배경</span></label>
+      <div class="seg"><button id="undo" title="실행 취소 (Ctrl+Z)">↶</button><button id="redo" title="다시 실행 (Ctrl+Shift+Z)">↷</button></div>
+    </div>
+    <div class="ed-actions">
+      <button class="btn-l" id="compare">10종 비교</button>
+      <button class="btn-l primary" id="choose">이 레이아웃 선택</button>
+      <button class="btn-l" id="save" title="Ctrl+S">저장</button>
+      <div class="menu">
+        <button class="btn-l icon" id="more" aria-haspopup="true" aria-expanded="false">⋯</button>
+        <div class="menu-pop" id="more-pop" hidden>
+          <button data-act="download">JSON 다운로드</button>
+          <button data-act="copy">JSON 클립보드 복사</button>
+          <button data-act="import">JSON 가져오기…</button>
+          <button data-act="reset-layout">현재 레이아웃 초기화</button>
+          <button data-act="reset-all">전체 초기화</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <aside class="ed-left">
+    <section class="pane pane-layouts">
+      <div class="pane-h"><b>레이아웃 10</b><span class="muted" id="cur-name"></span></div>
+      <div class="thumbs" id="thumbs-box"><iframe id="thumbs" data-role="thumbs" src="preview.html?mode=sheets" title="레이아웃 썸네일"></iframe></div>
+    </section>
+    <section class="pane pane-layers">
+      <div class="pane-h"><b>레이어</b><button class="mini" id="add-sec">+ 섹션</button></div>
+      <ol class="layers" id="layers"></ol>
+      <div class="add-pop" id="add-pop" hidden></div>
+    </section>
+  </aside>
+
+  <main class="ed-canvas" id="canvas">
+    <div class="stage" id="stage">
+      <div class="frame-wrap" id="frame-wrap">
+        <div class="frame-label" id="frame-label"></div>
+        <iframe id="frame" data-role="frame" src="preview.html?mode=edit" title="레이아웃 미리보기"></iframe>
+      </div>
+    </div>
+    <form class="ai" id="ai" autocomplete="off">
+      <span class="ai-spark">✦ AI</span>
+      <input id="ai-in" placeholder="한 문장으로 수정: “히어로 배경을 P4로, 후기 섹션 추가, 여백 넓게”" aria-label="AI 편집 프롬프트">
+      <button type="submit">적용</button>
+    </form>
+    <div class="ai-hint" id="ai-hint"></div>
+  </main>
+
+  <aside class="ed-right">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="props" aria-selected="true">속성</button>
+      <button role="tab" data-tab="lib" aria-selected="false">레퍼런스 · 예시</button>
+      <button role="tab" data-tab="notes" aria-selected="false">노트 · 요청</button>
+    </div>
+    <div class="tab-body" id="tab-props"></div>
+    <div class="tab-body" id="tab-lib" hidden>
+      <div id="lib-head"></div>
+      <div class="lib-frame" id="lib-box"><iframe id="lib" data-role="lib" src="preview.html?mode=sheets" title="섹션 변형 예시"></iframe></div>
+    </div>
+    <div class="tab-body" id="tab-notes" hidden></div>
+  </aside>
+
+  <div class="modal" id="modal" hidden><div class="modal-card" id="modal-card"></div></div>
+  <input type="file" id="import-file" accept="application/json,.json" hidden>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="js/editor.js"></script>
+</body>
+</html>

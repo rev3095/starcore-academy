@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P4 LED Stage + Mic · STARCORE BG</title>
+<link rel="icon" href="../assets/symbol.png">
+<link rel="stylesheet" href="shared/ui.css">
+<style>
+  /* main / sub split: the 3D stage lives only in the first screen and scrolls away with the hero */
+  html:not(.embed) #bg { position: absolute; top: 0; left: 0; width: 100%; height: 100vh; }
+  html:not(.embed) .sc-cards { position: relative; z-index: 1; margin-top: 0; padding: 72px 8vw 30vh; background: var(--paper); border-top: 1px solid rgba(26,177,177,.18); }
+
+  /* voice-input toggle */
+  .mic-btn { position: fixed; right: 16px; bottom: 16px; z-index: 11; display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px 0 14px; border-radius: 999px; border: 1.5px solid var(--mint); background: rgba(255,255,255,.9); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--ink); font: 700 15px/1 'Noto Sans KR', system-ui, sans-serif; cursor: pointer; box-shadow: 0 10px 30px rgba(15,43,46,.12); transition: background .2s, color .2s; }
+  .mic-btn:hover { background: var(--pale); }
+  .mic-btn[aria-pressed="true"] { background: var(--mint); color: #fff; }
+  .mic-btn[aria-busy="true"] { opacity: .7; cursor: progress; }
+  .mic-btn:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+  .mic-meter { display: none; align-items: flex-end; gap: 2px; height: 16px; }
+  .mic-btn[aria-pressed="true"] .mic-meter { display: inline-flex; }
+  .mic-meter i { width: 3px; height: 3px; border-radius: 2px; background: currentColor; }
+  .mic-note { position: fixed; right: 16px; bottom: 76px; z-index: 11; max-width: min(340px, calc(100vw - 32px)); margin: 0; padding: 10px 14px; border-radius: 12px; background: rgba(15,43,46,.92); color: #fff; font-size: 13px; line-height: 1.5; opacity: 0; transform: translateY(6px); transition: opacity .25s, transform .25s; pointer-events: none; }
+  .mic-note.show { opacity: 1; transform: none; }
+  @media (max-width: 760px) {
+    html:not(.embed) .sc-cards { padding: 48px 16px 40vh; }
+    .mic-btn { top: 62px; bottom: auto; right: 8px; min-height: 44px; font-size: 14px; }
+    .mic-note { top: 114px; bottom: auto; right: 8px; }
+  }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { C, DPR, EMBED, REDUCED, loop, pointer, mountChrome } from './shared/brand.js';
+import { createPost, hexToVec3, makeGem } from './shared/three-post.js';
+
+mountChrome({
+  code: 'P4', family: 'pixel', name: 'LED Stage + Mic',
+  tech: '3D 핸드마이크 + 사운드 링·다이아 파티클·원형 스펙트럼 → LED 도트(하프톤) 셰이더. 마이크 소리가 무대 바닥으로 퍼져 나감',
+  hint: '마우스: 마이크 조준 · 바닥 솟음 · 클릭/드래그: 샤우트 · 스크롤: 클로즈업 → 와이드 · 🎤 버튼: 내 목소리로 반응',
+});
+
+const BPM = 118, BEAT = 60 / BPM;
+const NARROW = innerWidth < 700;
+const UP = new THREE.Vector3(0, 1, 0), ZAX = new THREE.Vector3(0, 0, 1);
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const smooth = (a, b, v) => { const x = clamp01((v - a) / (b - a)); return x * x * (3 - 2 * x); };
+const fr = (v) => v - Math.floor(v);
+const easeOutBack = (x) => 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2;
+const ease = (dt, rate) => (dt ? 1 - Math.exp(-dt * rate) : 1);
+
+// ---------- 3D scene ----------
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x667788, 0.9));
+const key = new THREE.DirectionalLight(0xffffff, 2.4);
+key.position.set(3, 9, 5);
+scene.add(key);
+const rim = new THREE.DirectionalLight(0xffffff, 1.3);
+rim.position.set(-5, 4, -6);
+scene.add(rim);
+
+// ---------- sound source: virtual 118 BPM synth, or the visitor's voice ----------
+// The floor plays back a short history of the spectrum: a cell `d` units from the mic shows
+// what the mic "heard" d / SPEED seconds ago, so every sound visibly travels out across the stage.
+const NB = 16, RATE = 30, HIST = 80, SPEED = 4.2;
+const hist = new Float32Array(HIST * NB);
+const cur = new Float32Array(NB);
+let histHead = 0, histAcc = 0;
+const pushRow = (src) => { histHead = (histHead + 1) % HIST; hist.set(src, histHead * NB); };
+function sampleHist(k, b0, bt) {
+  const k0 = Math.min(HIST - 2, Math.floor(k)), kt = Math.min(1, k - k0);
+  const r0 = ((histHead - k0 + HIST) % HIST) * NB, r1 = ((histHead - k0 - 1 + HIST) % HIST) * NB;
+  const b1 = Math.min(NB - 1, b0 + 1);
+  const a = hist[r0 + b0] + (hist[r0 + b1] - hist[r0 + b0]) * bt;
+  const c = hist[r1 + b0] + (hist[r1 + b1] - hist[r1 + b0]) * bt;
+  return a + (c - a) * kt;
+}
+// band 0 = bass (stage centre, under the mic) → band NB-1 = highs (stage edges)
+function synth(time, out, gain = 1) {
+  const ph = time / BEAT;
+  const kick = Math.exp(-fr(ph) * 5);
+  const snare = Math.exp(-fr((ph + 0.5) / 2) * 2 * 4) * 0.75;
+  const hat = Math.exp(-fr(ph * 2) * 9) * 0.45;
+  for (let b = 0; b < NB; b++) {
+    const f = b / (NB - 1);
+    const mel = 0.5 + 0.5 * Math.sin(f * 9 - time * 2.3) * Math.cos(f * 3.1 + time * 0.7);
+    out[b] = (kick * Math.exp(-f * f * 4.5) + snare * Math.exp(-((f - 0.45) ** 2) * 12) + hat * smooth(0.5, 1, f) + 0.25 * mel) * gain;
+  }
+}
+
+const voice = { on: false, level: 0, env: 0, bands: new Float32Array(NB) };
+let stream = null, actx = null, analyser = null, freq = null, edges = null;
+async function startVoice() {
+  if (!navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error('getUserMedia unavailable'), { name: 'NotSupportedError' });
+  stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
+  actx = new (window.AudioContext || window.webkitAudioContext)();
+  analyser = actx.createAnalyser();
+  analyser.fftSize = 1024;
+  analyser.smoothingTimeConstant = 0.55;
+  analyser.minDecibels = -80;
+  analyser.maxDecibels = -25;
+  actx.createMediaStreamSource(stream).connect(analyser); // analysis only, never routed to the speakers
+  freq = new Uint8Array(analyser.frequencyBinCount);
+  const hz = actx.sampleRate / analyser.fftSize;
+  edges = Array.from({ length: NB + 1 }, (_, b) => Math.max(1, Math.round((90 * (7000 / 90) ** (b / NB)) / hz)));
+  stream.getAudioTracks()[0]?.addEventListener('ended', () => stopVoice());
+  voice.on = true;
+}
+function stopVoice() {
+  stream?.getTracks().forEach((tr) => tr.stop());
+  actx?.close();
+  stream = actx = analyser = null;
+  voice.on = false;
+  voice.level = voice.env = 0;
+  micUI?.sync();
+}
+function readVoice(dt) {
+  analyser.getByteFrequencyData(freq);
+  let sum = 0;
+  for (let b = 0; b < NB; b++) {
+    const lo = edges[b], hi = Math.max(lo + 1, edges[b + 1]);
+    let a = 0;
+    for (let i = lo; i < hi; i++) a += freq[i];
+    const v = clamp01(((a / (hi - lo)) / 255 - 0.18) / 0.62 * (1 + (b / NB) * 0.5));
+    voice.bands[b] = v;
+    sum += v;
+  }
+  voice.level = sum / NB;
+  voice.env += (voice.level - voice.env) * (voice.level > voice.env ? 1 : ease(dt, 5));
+}
+
+// ---------- stage floor of equalizer bars (P2, wider so it frames the mic) ----------
+const MIC = new THREE.Vector3(0, 3.6, 1.9); // mic grip position when idle
+const GX = NARROW ? 22 : 34, GZ = NARROW ? 14 : 18, GAP = 0.42;
+const bars = new THREE.InstancedMesh(
+  new THREE.BoxGeometry(0.32, 1, 0.32).translate(0, 0.5, 0),
+  new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 }),
+  GX * GZ,
+);
+bars.frustumCulled = false;
+scene.add(bars);
+const halfW = ((GX - 1) / 2) * GAP;
+const cells = [];
+for (let z = 0; z < GZ; z++) for (let x = 0; x < GX; x++) {
+  const cx = (x - (GX - 1) / 2) * GAP, cz = (z - (GZ - 1) / 2) * GAP;
+  const fb = (Math.abs(cx - MIC.x) / halfW) * (NB - 1);
+  const b0 = Math.min(NB - 1, Math.floor(fb));
+  cells.push({ x: cx, z: cz, ix: x, iz: z, d: Math.hypot(cx - MIC.x, cz - MIC.z), b0, bt: fb - b0, h: 0.1 });
+}
+
+// ---------- the microphone ----------
+const white = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 });
+const grey = new THREE.MeshStandardMaterial({ color: 0x8c9496, roughness: 0.6 });
+// mint-tinted surfaces are picked up by the LED shader as brand accents
+const mintMat = new THREE.MeshStandardMaterial({ color: C.mint, emissive: C.mint, emissiveIntensity: 0.55, roughness: 0.35 });
+const grilleMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3, emissive: 0xffffff, emissiveIntensity: 0 });
+// diamond wire mesh on the ball grille (procedural, so the halftone gets smooth gradients)
+grilleMat.onBeforeCompile = (sh) => {
+  sh.vertexShader = sh.vertexShader
+    .replace('#include <common>', '#include <common>\nvarying vec3 vObj;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = position;');
+  sh.fragmentShader = sh.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying vec3 vObj;')
+    .replace('#include <color_fragment>', `#include <color_fragment>
+      vec3 gn = normalize(vObj);
+      float ga = atan(gn.z, gn.x) * 1.9099;          // 12 diamonds around
+      float gb = asin(clamp(gn.y, -1.0, 1.0)) * 2.8648;
+      float gw = max(abs(fract(ga + gb) - 0.5), abs(fract(ga - gb) - 0.5));
+      diffuseColor.rgb *= mix(0.18, 1.0, smoothstep(0.3, 0.46, gw));`);
+};
+
+const mic = new THREE.Group(); // aim + float + rise
+const spin = new THREE.Group(); // idle spin around the mic's own axis
+mic.add(spin);
+scene.add(mic);
+const part = (geo, mat, y) => { const m = new THREE.Mesh(geo, mat); m.position.y = y; spin.add(m); return m; };
+part(new THREE.CylinderGeometry(0.17, 0.14, 0.12, 40), grey, -0.96);        // end cap
+part(new THREE.CylinderGeometry(0.25, 0.17, 1.7, 40), white, -0.05);        // tapered body
+part(new THREE.CylinderGeometry(0.3, 0.25, 0.22, 40), white, 0.91);         // collar
+part(new THREE.TorusGeometry(0.305, 0.045, 12, 48), mintMat, 1.02).rotation.x = Math.PI / 2; // mint accent ring
+const head = part(new THREE.SphereGeometry(0.5, 48, 32), grilleMat, 1.42);  // ball grille
+for (const side of [1, -1]) {                                               // STARCORE diamond badges
+  const gem = makeGem(mintMat);
+  gem.scale.set(0.07, 0.07, 0.04);
+  gem.position.set(0, 0.42, side * 0.232);
+  spin.add(gem);
+}
+
+// radial spectrum halo around the grille (always faces the camera)
+const HALO = NARROW ? 28 : 40, HALO_R = 0.74, HALO_ARC = Math.PI * 0.8;
+const halo = new THREE.InstancedMesh(
+  new THREE.BoxGeometry(0.04, 1, 0.04).translate(0, 0.5, 0),
+  new THREE.MeshBasicMaterial({ color: C.mint }),
+  HALO,
+);
+halo.frustumCulled = false;
+scene.add(halo);
+
+// expanding sound rings from the grille
+const RINGS = 12;
+const ringGeo = new THREE.TorusGeometry(1, 0.03, 6, 80);
+const rings = [];
+for (let i = 0; i < RINGS; i++) {
+  const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: C.mint, transparent: true, opacity: 0, depthWrite: false }));
+  m.visible = false;
+  scene.add(m);
+  rings.push({ m, t0: -99, amp: 0, size: 1, o: new THREE.Vector3(), dir: new THREE.Vector3(0, 1, 0) });
+}
+
+// diamond sparkles sprayed from the grille
+const SPARKS = NARROW ? 70 : 150;
+const sparks = new THREE.InstancedMesh(
+  new THREE.OctahedronGeometry(1, 0).scale(0.7, 1.15, 0.7),
+  new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25, emissive: 0xffffff, emissiveIntensity: 0.15 }),
+  SPARKS,
+);
+sparks.frustumCulled = false;
+scene.add(sparks);
+const sp = Array.from({ length: SPARKS }, () => ({ t0: -99, life: 1, o: new THREE.Vector3(), v: new THREE.Vector3(), size: 0.05, rot: 0 }));
+
+// ---------- post: LED dot matrix (P2 shader + brand accents + screen shockwaves) ----------
+const frag = /* glsl */`
+  uniform sampler2D tScene;
+  uniform vec2 uRes, uMouse;
+  uniform float uTime, uDpr, uCell, uBeat, uSafe, uPortrait;
+  uniform vec4 uWaves[4];
+  uniform vec3 cBg, cPale, cLight, cMint, cDeep;
+  varying vec2 vUv;
+  void main() {
+    vec2 frag = gl_FragCoord.xy;
+    vec2 c = floor(frag / uCell);
+    vec2 ctr = (c + 0.5) * uCell;
+    vec4 s = texture2D(tScene, ctr / uRes);
+    vec3 rgb = s.rgb / max(s.a, 0.001);               // un-premultiply fading sound rings
+    float lum = dot(rgb, vec3(0.299, 0.587, 0.114));
+    float acc = smoothstep(0.1, 0.22, rgb.g - rgb.r);  // mint-tinted surface = brand accent
+    float d = length((frag - ctr) / uCell);
+    float aa = 1.5 / uCell;
+
+    // diagonal stage-light sweep + pointer spotlight
+    vec2 st = ctr / uRes;
+    float sweep = exp(-pow(st.x + st.y * 0.5 - fract(uTime * 0.11) * 2.2 + 0.35, 2.0) * 55.0);
+    float spot = smoothstep(260.0 * uDpr, 0.0, distance(ctr, uMouse));
+    // shout / downbeat shockwaves spreading across the screen from the mic head
+    float wv = 0.0;
+    for (int i = 0; i < 4; i++) {
+      float e = (distance(ctr, uWaves[i].xy) - uWaves[i].z) / (70.0 * uDpr);
+      wv += uWaves[i].w * exp(-e * e);
+    }
+
+    vec3 col = cBg;
+    if (s.a > 0.04) {
+      float v = clamp(lum * 1.05 + sweep * 0.3 + spot * 0.2 + uBeat * 0.12 + wv * 0.25, 0.0, 1.0);
+      float r = mix(0.14, 0.48, v);
+      vec3 dc = mix(cDeep, cMint, smoothstep(0.15, 0.6, v));
+      dc = mix(dc, cLight, smoothstep(0.8, 1.0, v));
+      r = mix(r, mix(0.3, 0.47, smoothstep(0.08, 0.4, lum)), acc);
+      dc = mix(dc, mix(cDeep, cMint, smoothstep(0.04, 0.28, lum)), acc);
+      r *= mix(0.3, 1.0, smoothstep(0.04, 0.6, s.a));
+      float m = smoothstep(r, r - aa, d);
+      col = mix(cBg, dc, m);
+      col = mix(col, cPale, (1.0 - m) * exp(-d * d * 5.0) * v * 0.7);
+    } else {
+      float r = 0.08 + sweep * 0.14 + spot * 0.1 + wv * 0.2;
+      vec3 bc = mix(cPale, cLight, clamp(wv, 0.0, 1.0));
+      col = mix(cBg, bc, smoothstep(r, r - aa, d) * min(1.0, 0.75 + sweep * 0.5 + wv * 0.4));
+    }
+    // keep the hero copy readable: top-left block on wide screens, full-width band on portrait
+    float safe = mix(smoothstep(0.62, 0.05, st.x) * smoothstep(0.25, 0.65, st.y),
+                     smoothstep(0.1, 0.2, st.y) * smoothstep(0.6, 0.5, st.y), uPortrait) * uSafe;
+    col = mix(col, cBg, safe * 0.8);
+    gl_FragColor = vec4(col, 1.0);
+  }`;
+
+const fx = createPost(document.getElementById('bg'), frag, {
+  uCell: { value: 9 * DPR },
+  uBeat: { value: 0 },
+  uSafe: { value: EMBED ? 0 : 1 },
+  uPortrait: { value: 0 },
+  uWaves: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, 0, 0)) },
+  cBg: { value: hexToVec3(C.white) },
+  cPale: { value: hexToVec3(C.pale) },
+  cLight: { value: hexToVec3(C.light) },
+  cMint: { value: hexToVec3(C.mint) },
+  cDeep: { value: hexToVec3(C.deep) },
+});
+const resize = () => {
+  fx.resize(camera);
+  fx.post.uniforms.uCell.value = (innerWidth < 700 ? 7 : 9) * DPR;
+};
+addEventListener('resize', resize);
+resize();
+
+// ---------- emitters ----------
+const headPos = new THREE.Vector3(), axis = new THREE.Vector3(0, 1, 0);
+const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), camDir = new THREE.Vector3();
+let ringNext = 0, spNext = 0, swNext = 0;
+function emitRing(t0, amp, size) {
+  const r = rings[ringNext];
+  ringNext = (ringNext + 1) % RINGS;
+  Object.assign(r, { t0, amp, size });
+  r.o.copy(headPos);
+  r.dir.copy(axis);
+  r.m.quaternion.setFromUnitVectors(ZAX, axis);
+}
+function emitSparks(t0, n, power) {
+  for (let i = 0; i < n; i++) {
+    const p = sp[spNext];
+    spNext = (spNext + 1) % SPARKS;
+    tmp2.set(Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1).normalize().multiplyScalar(0.95).add(axis).normalize();
+    p.o.copy(headPos).addScaledVector(tmp2, 0.5);
+    p.v.copy(tmp2).multiplyScalar((1.4 + Math.random() * 2.2) * power);
+    p.t0 = t0 - Math.random() * 0.05;
+    p.life = 1.1 + Math.random() * 0.9;
+    p.size = (0.035 + Math.random() * 0.05) * (0.7 + power * 0.3);
+    p.rot = Math.random() * 6;
+  }
+}
+const floorWaves = [];
+function floorWave(x, z, t0, amp, speed = 6) {
+  floorWaves.push({ x, z, t0, amp, speed });
+  if (floorWaves.length > 10) floorWaves.shift();
+}
+const screenWaves = Array.from({ length: 4 }, () => ({ t0: -99, amp: 0, x: 0, y: 0 }));
+function screenWave(t0, amp) {
+  const w = screenWaves[swNext];
+  swNext = (swNext + 1) % screenWaves.length;
+  tmp.copy(headPos).project(camera);
+  Object.assign(w, { t0, amp, x: (tmp.x * 0.5 + 0.5) * innerWidth * DPR, y: (tmp.y * 0.5 + 0.5) * innerHeight * DPR });
+}
+
+// ---------- interaction: click = shout, hold/drag = sustained shout ----------
+// The canvas only covers the first screen, so pointer positions are measured in page space.
+const heroPoint = (cx, cy) => ({ x: cx, y: cy + (EMBED ? 0 : scrollY) });
+const pending = [];
+let holding = false;
+addEventListener('pointerdown', (e) => {
+  if (e.target.closest?.('a, button, .sc-panel, .sc-header, .sc-cards')) return;
+  const p = heroPoint(e.clientX, e.clientY);
+  if (p.y > innerHeight) return;
+  holding = true;
+  pending.push(p);
+});
+addEventListener('pointerup', () => { holding = false; });
+addEventListener('pointercancel', () => { holding = false; });
+
+const ndc = new THREE.Vector2();
+const ray = new THREE.Raycaster();
+const floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+const aimPlane = new THREE.Plane();
+const hit = new THREE.Vector3();
+function rayAt(p) { // page-space point on the hero → camera ray
+  ndc.set((p.x / innerWidth) * 2 - 1, -((p.y / innerHeight) * 2 - 1));
+  ray.setFromCamera(ndc, camera);
+  return ray.ray;
+}
+const floorHit = (p) => (rayAt(p).intersectPlane(floor, hit) ? { x: hit.x, z: hit.z } : null);
+
+function shoutNow(t, p) {
+  emitRing(t, 1.5, 1.8);
+  emitRing(t + 0.09, 1.1, 1.5);
+  emitSparks(t, NARROW ? 24 : 36, 1.7);
+  floorWave(MIC.x, MIC.z, t, 1.9);
+  const fh = p && floorHit(p);
+  if (fh) floorWave(fh.x, fh.z, t, 1.3, 5);
+  screenWave(t, 1);
+  shout = 1;
+}
+
+// ---------- 🎤 button (never asks for permission on its own) ----------
+const micUI = !EMBED && !REDUCED ? mountMicButton() : null;
+function mountMicButton() {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'mic-btn';
+  btn.setAttribute('aria-pressed', 'false');
+  btn.innerHTML = '<span aria-hidden="true">🎤</span><span class="mic-label">마이크 켜기</span><span class="mic-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>';
+  const note = document.createElement('p');
+  note.className = 'mic-note';
+  note.setAttribute('role', 'status');
+  document.body.append(btn, note);
+  const label = btn.querySelector('.mic-label');
+  const meter = [...btn.querySelectorAll('.mic-meter i')];
+  let noteTimer = 0;
+  const say = (msg) => {
+    note.textContent = msg;
+    note.classList.add('show');
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => note.classList.remove('show'), 4500);
+  };
+  const sync = () => {
+    btn.setAttribute('aria-pressed', String(voice.on));
+    label.textContent = voice.on ? '마이크 끄기' : '마이크 켜기';
+  };
+  btn.addEventListener('click', async () => {
+    if (voice.on) { stopVoice(); say('마이크를 껐어요. 가상 비트(118 BPM)로 돌아갑니다.'); return; }
+    btn.setAttribute('aria-busy', 'true');
+    label.textContent = '권한 요청 중…';
+    try {
+      await startVoice();
+      say('듣고 있어요. 노래하거나 소리를 질러 보세요!');
+    } catch (err) {
+      stopVoice();
+      const why = {
+        NotAllowedError: '마이크 권한이 꺼져 있어요.',
+        SecurityError: '마이크 권한이 꺼져 있어요.',
+        NotFoundError: '연결된 마이크를 찾지 못했어요.',
+        OverconstrainedError: '연결된 마이크를 찾지 못했어요.',
+        NotSupportedError: '이 브라우저(또는 http 주소)에서는 마이크를 쓸 수 없어요.',
+      }[err.name] || '마이크를 켜지 못했어요.';
+      say(`${why} 가상 비트(118 BPM)로 계속 재생할게요.`);
+    }
+    btn.removeAttribute('aria-busy');
+    sync();
+  });
+  return {
+    sync,
+    meter(level) { meter.forEach((m, i) => { m.style.height = `${3 + 13 * clamp01(level * 2.2 - i * 0.18)}px`; }); },
+  };
+}
+
+// ---------- frame ----------
+const dummy = new THREE.Object3D();
+const qT = new THREE.Quaternion(), qI = new THREE.Quaternion();
+const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), wPos = new THREE.Vector3(), wLook = new THREE.Vector3();
+const heroProgress = () => (EMBED || !innerHeight ? 0.15 * EMBED :clamp01(scrollY / (innerHeight * 0.4)));
+let sSmooth = heroProgress();
+let started = false, debut = false, lastBeat = 0, lastVoiceRing = 0, lastVoiceWave = 0, holdTick = 0, shout = 0;
+
+loop((t, dt) => {
+  const W = innerWidth, H = innerHeight, aspect = W / H;
+  if (!W || !H) return; // hidden iframe / pane: nothing to draw yet
+  // the stage only lives in the first screen: stop drawing once it has scrolled away
+  if (!EMBED && started && scrollY > H) return;
+
+  // scroll (while the hero leaves) → camera: mic close-up → wide stage
+  sSmooth += (heroProgress() - sSmooth) * ease(dt, 6);
+  const k = smooth(0, 1, sSmooth);
+  const portrait = aspect < 0.9;
+  const near = portrait ? 18 : 7.5;
+  fx.post.uniforms.uPortrait.value = portrait ? 1 : 0;
+  const sway = Math.sin(t * 0.18);
+  camPos.set(MIC.x - 0.9 + sway * 0.5, MIC.y + 0.9, MIC.z + near);
+  camLook.set(MIC.x, MIC.y + 0.55, MIC.z);
+  wPos.set(sway * 1.4, 8.5, 18.5);
+  wLook.set(0, 2.5, 0);
+  camera.position.lerpVectors(camPos, wPos, k);
+  camera.lookAt(camLook.lerp(wLook, k));
+  // composition: mic on the right on wide screens, lower on portrait, centred in thumbnails
+  const shiftX = EMBED ? 0 : aspect >= 1.1 ? 0.24 - 0.12 * k : portrait ? 0.12 - 0.12 * k : 0;
+  const shiftY = !EMBED && portrait ? -0.25 + 0.14 * k : 0; // portrait: sit in the gap above the headline
+  const parallax = EMBED ? 0 : Math.min(scrollY, H) * 0.6; // the stage leaves slower than the page
+  camera.setViewOffset(W, H, -shiftX * W, -shiftY * H - parallax, W, H);
+  camera.updateMatrixWorld();
+
+  // pointer in hero space (inactive once it is below the first screen)
+  const pp = heroPoint(pointer.x, pointer.y);
+  const pActive = pointer.active && pp.y <= H;
+
+  // mic: rise out of the stage, float, idle spin, aim the head at the pointer
+  const rise = REDUCED ? 1 : easeOutBack(clamp01((t - 0.15) / 1.6));
+  mic.position.set(MIC.x, MIC.y + Math.sin(t * 1.1) * 0.12 - (1 - rise) * 4.4, MIC.z);
+  tmp.set(-0.18, 1, 0.12);
+  if (pActive) {
+    camera.getWorldDirection(camDir);
+    aimPlane.setFromNormalAndCoplanarPoint(camDir, mic.position);
+    if (rayAt(pp).intersectPlane(aimPlane, hit)) tmp.copy(hit).sub(mic.position).addScaledVector(camDir, -0.6);
+    tmp.y = Math.max(0.25, tmp.y);
+  }
+  qT.setFromUnitVectors(UP, tmp.normalize());
+  const ang = 2 * Math.acos(Math.min(1, Math.abs(qT.w)));
+  if (ang > 0.55) qT.slerp(qI, 1 - 0.55 / ang);
+  mic.quaternion.slerp(qT, ease(dt, 3.5));
+  spin.rotation.y = t * 0.5;
+
+  // sound drive
+  const ph = t / BEAT;
+  const vk = Math.exp(-fr(ph) * 5);
+  if (voice.on) readVoice(dt);
+  const drive = voice.on ? Math.max(voice.env * 1.3, vk * 0.15) : vk;
+  shout *= Math.exp(-dt * 2.2);
+  const kick = Math.max(drive, shout * 0.8);
+  mic.scale.setScalar(1 + shout * 0.07 + kick * 0.015);
+  mic.updateMatrixWorld();
+  head.getWorldPosition(headPos);
+  axis.copy(UP).applyQuaternion(mic.quaternion);
+
+  if (voice.on) {
+    synth(t, cur, 0.12); // keep a faint pulse under the voice
+    for (let b = 0; b < NB; b++) cur[b] += voice.bands[b] * 1.2;
+  } else synth(t, cur);
+
+  if (!started) {
+    // pre-fill history + a few rings/sparks so a single (reduced-motion) frame already looks alive
+    const row = new Float32Array(NB);
+    for (let i = HIST - 1; i >= 0; i--) { synth(t - i / RATE, row); pushRow(row); }
+    for (let j = 3; j >= 0; j--) emitRing(t - j * BEAT, 0.8, 1);
+    for (let j = 0; j < 30; j++) emitSparks(t - Math.random() * 1.6, 1, 1);
+    lastBeat = Math.floor(ph);
+    started = true;
+  }
+  histAcc += dt;
+  while (histAcc >= 1 / RATE) { histAcc -= 1 / RATE; pushRow(cur); }
+
+  // emission: virtual beat, or voice onsets
+  const beatIdx = Math.floor(ph);
+  if (!voice.on && beatIdx !== lastBeat) {
+    const down = beatIdx % 4 === 0;
+    emitRing(t, down ? 0.85 : 0.55, down ? 1.2 : 1);
+    emitSparks(t, down ? 10 : 5, 1);
+    if (down) screenWave(t, 0.35);
+  }
+  lastBeat = beatIdx;
+  if (voice.on && voice.level > 0.08 && t - lastVoiceRing > 0.5 - voice.level * 0.38) {
+    emitRing(t, 0.5 + voice.level, 1 + voice.level);
+    emitSparks(t, 2 + Math.round(voice.level * 10), 0.8 + voice.level);
+    if (voice.level > 0.45 && t - lastVoiceWave > 0.6) { screenWave(t, voice.level * 0.6); lastVoiceWave = t; }
+    lastVoiceRing = t;
+  }
+  if (!REDUCED && !debut && t > 1.75) { debut = true; shoutNow(t, null); }
+  while (pending.length) shoutNow(t, pending.shift());
+  if (holding && t - holdTick > 0.16) {
+    holdTick = t;
+    emitRing(t, 0.9, 1.4);
+    emitSparks(t, 5, 1.3);
+    shout = Math.max(shout, 0.75);
+    const fh = pActive && floorHit(pp);
+    if (fh) floorWave(fh.x, fh.z, t, 0.7, 5);
+  }
+  fx.post.uniforms.uBeat.value = kick;
+  grilleMat.emissiveIntensity = 0.05 + kick * 0.25 + shout * 0.4;
+
+  // halo: live spectrum around the grille (bass at the top)
+  halo.position.copy(headPos);
+  halo.quaternion.copy(camera.quaternion);
+  for (let i = 0; i < HALO; i++) {
+    const th = -HALO_ARC + (i / (HALO - 1)) * HALO_ARC * 2;
+    const fb = (Math.abs(th) / HALO_ARC) * (NB - 1), b0 = Math.min(NB - 2, Math.floor(fb));
+    const v = cur[b0] + (cur[b0 + 1] - cur[b0]) * (fb - b0);
+    dummy.position.set(Math.sin(th) * HALO_R, Math.cos(th) * HALO_R, 0);
+    dummy.rotation.set(0, 0, -th);
+    dummy.scale.set(1, 0.05 + v * 0.6 * (1 + shout * 0.8), 1);
+    dummy.updateMatrix();
+    halo.setMatrixAt(i, dummy.matrix);
+  }
+  halo.instanceMatrix.needsUpdate = true;
+
+  // rings
+  for (const r of rings) {
+    const age = t - r.t0, life = 1.1 + r.size * 0.25;
+    if (age < 0 || age > life) { r.m.visible = false; continue; }
+    const rad = 0.62 + age * 0.95 * r.size;
+    r.m.visible = true;
+    r.m.position.copy(r.o).addScaledVector(r.dir, 0.15 + age * 0.7);
+    r.m.scale.setScalar(rad);
+    r.m.material.opacity = Math.min(1, r.amp * (1 - age / life) ** 1.5 * Math.min(1, age / 0.06));
+  }
+
+  // sparks (analytic flight path, so they also work with dt = 0)
+  sp.forEach((p, i) => {
+    const age = t - p.t0;
+    if (age < 0 || age > p.life) dummy.scale.setScalar(0);
+    else {
+      dummy.position.copy(p.o).addScaledVector(p.v, (1 - Math.exp(-age * 1.6)) / 1.6);
+      dummy.position.y -= 0.35 * age * age;
+      dummy.rotation.set(age * 2 + p.rot, age * 3, 0);
+      dummy.scale.setScalar(p.size * (1 - age / p.life) * Math.min(1, age / 0.05));
+    }
+    dummy.updateMatrix();
+    sparks.setMatrixAt(i, dummy.matrix);
+  });
+  sparks.instanceMatrix.needsUpdate = true;
+
+  // floor: playback of the mic's sound + hover lift + shockwaves
+  let mx = 999, mz = 999;
+  if (pActive) { const fh = floorHit(pp); if (fh) { mx = fh.x; mz = fh.z; } }
+  const follow = ease(dt, 22);
+  cells.forEach((c, i) => {
+    const v = sampleHist((c.d / SPEED) * RATE, c.b0, c.bt);
+    const near = 1 + 0.9 * Math.exp(-((c.d - 1.3) ** 2) / 2.2); // strongest in a ring around the mic
+    const under = 0.45 + 0.55 * smooth(0.2, 1.1, c.d);            // keep bars clear of the mic itself
+    let h = 0.08 + (v * 1.5 * near * under) / (1 + c.d * 0.07);
+    h += 0.12 * (0.5 + 0.5 * Math.sin(c.iz * 0.7 - t * 2.2 + c.ix * 0.15));
+    h += 1.6 * Math.exp(-((c.x - mx) ** 2 + (c.z - mz) ** 2) / 1.6);
+    for (const w of floorWaves) {
+      const age = t - w.t0;
+      if (age < 0 || age > 3) continue;
+      const dd = Math.hypot(c.x - w.x, c.z - w.z);
+      h += w.amp * Math.exp(-((dd - age * w.speed) ** 2) * 1.6) * Math.exp(-age * 1.1);
+    }
+    h = 2.4 * Math.tanh(h / 2.4); // soft cap so peaks never swallow the mic
+    c.h += (h - c.h) * follow;
+    dummy.position.set(c.x, 0, c.z);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.set(1, Math.max(0.05, c.h), 1);
+    dummy.updateMatrix();
+    bars.setMatrixAt(i, dummy.matrix);
+  });
+  bars.instanceMatrix.needsUpdate = true;
+
+  // screen shockwaves
+  screenWaves.forEach((w, i) => {
+    const age = t - w.t0;
+    fx.post.uniforms.uWaves.value[i].set(w.x, w.y, age * Math.max(W, H) * DPR * 0.9, age >= 0 && age < 2.5 ? w.amp * Math.exp(-age * 1.4) : 0);
+  });
+
+  micUI?.meter(voice.on ? voice.level : 0);
+  fx.render(scene, camera, { time: t, mouseX: pp.x, mouseY: pp.y, mouseActive: pActive });
+});
+</script>
+</body>
+</html>

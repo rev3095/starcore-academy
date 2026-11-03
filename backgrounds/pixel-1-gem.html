@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P1 Pixel Gem · STARCORE BG</title>
+<link rel="icon" href="../assets/symbol.png">
+<link rel="stylesheet" href="shared/ui.css">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { C, DPR, EMBED, loop, pointer, scrollProgress, mountChrome } from './shared/brand.js';
+import { createPost, GLSL_COMMON, hexToVec3, makeGem, starShape } from './shared/three-post.js';
+
+mountChrome({
+  code: 'P1', family: 'pixel', name: 'Pixel Gem',
+  tech: '3D 씬 → 렌더 타깃 → 픽셀화 + 4×4 Bayer 디더 + 민트 4단 팔레트',
+  hint: '마우스 주변이 선명해지는 렌즈 · 스크롤하면 픽셀이 굵어짐 · U = UI 토글',
+});
+
+// ---------- 3D scene: STARCORE diamond + orbiting stars + stage ring ----------
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+camera.position.set(0, 0, 11);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.1));
+const key = new THREE.DirectionalLight(0xffffff, 2.6);
+key.position.set(-4, 5, 6);
+scene.add(key);
+const rim = new THREE.DirectionalLight(0xffffff, 1.4);
+rim.position.set(5, -2, -4);
+scene.add(rim);
+
+const rig = new THREE.Group(); // shifted right on wide screens so the hero copy stays clear
+scene.add(rig);
+const white = new THREE.MeshStandardMaterial({ color: 0xffffff, flatShading: true, roughness: 0.45 });
+const gem = makeGem(white);
+gem.scale.setScalar(1.35);
+rig.add(gem);
+
+const ring = new THREE.Mesh(
+  new THREE.TorusGeometry(3.4, 0.07, 6, 96),
+  new THREE.MeshStandardMaterial({ color: 0xdddddd, flatShading: true }),
+);
+ring.rotation.set(1.2, 0.2, 0);
+rig.add(ring);
+
+const starGeo = new THREE.ExtrudeGeometry(starShape(0.32, 0.14), { depth: 0.12, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 1 });
+starGeo.center();
+const stars = [];
+for (let i = 0; i < 9; i++) {
+  const m = new THREE.Mesh(starGeo, white);
+  m.userData = { r: 2.6 + Math.random() * 1.8, a: (i / 9) * Math.PI * 2, s: 0.25 + Math.random() * 0.35, y: (Math.random() - 0.5) * 2.6, k: 0.6 + Math.random() * 0.8 };
+  m.scale.setScalar(m.userData.k);
+  rig.add(m);
+  stars.push(m);
+}
+
+// ---------- post: pixelate + dither + palette ----------
+const frag = /* glsl */`
+  uniform sampler2D tScene;
+  uniform vec2 uRes, uMouse;
+  uniform float uTime, uDpr, uPx, uLens;
+  uniform vec3 cBg, cPale, cLight, cMint, cDeep;
+  varying vec2 vUv;
+  ${GLSL_COMMON}
+  void main() {
+    vec2 frag = gl_FragCoord.xy;
+    // pixel size: big everywhere, finer inside the pointer lens (snapped to powers of two so blocks align)
+    float lens = smoothstep(uLens, uLens * 0.2, distance(frag, uMouse));
+    float lv = mix(log2(uPx), log2(2.0 * uDpr), lens);
+    float ps = exp2(floor(lv + 0.5));
+    vec2 cell = floor(frag / ps);
+    vec4 s = texture2D(tScene, (cell + 0.5) * ps / uRes);
+
+    float th = bayer4(cell);
+    vec3 col = cBg;
+    if (s.a > th * 0.85 + 0.08) {
+      float lum = dot(s.rgb, vec3(0.299, 0.587, 0.114));
+      float q = clamp(lum * 1.15, 0.0, 1.0) * 3.0 + (th - 0.5) * 0.9;
+      int k = int(clamp(floor(q + 0.5), 0.0, 3.0));
+      col = k == 0 ? cDeep : k == 1 ? cMint : k == 2 ? cLight : cPale;
+      vec2 f = fract(frag / ps);
+      if (ps >= 6.0 * uDpr && (f.x < 1.0 / ps * uDpr || f.y < 1.0 / ps * uDpr)) col *= 0.93;
+    } else {
+      // faint dot grid on the white page
+      vec2 g = mod(frag, 22.0 * uDpr);
+      if (g.x < uDpr * 1.5 && g.y < uDpr * 1.5) col = mix(cBg, cLight, 0.55);
+    }
+    gl_FragColor = vec4(col, 1.0);
+  }`;
+
+const canvas = document.getElementById('bg');
+const fx = createPost(canvas, frag, {
+  uPx: { value: 12 * DPR },
+  uLens: { value: 180 * DPR },
+  cBg: { value: hexToVec3(C.white) },
+  cPale: { value: hexToVec3(C.pale) },
+  cLight: { value: hexToVec3(C.light) },
+  cMint: { value: hexToVec3(C.mint) },
+  cDeep: { value: hexToVec3(C.deep) },
+});
+const resize = () => {
+  fx.resize(camera);
+  const portrait = !EMBED && innerWidth / innerHeight < 0.8;
+  rig.position.x = !EMBED && innerWidth / innerHeight > 1.2 ? 2.6 : 0;
+  rig.position.y = portrait ? 1.7 : 0; // phones: above the hero copy
+  rig.scale.setScalar(portrait ? 0.55 : 1);
+};
+addEventListener('resize', resize);
+resize();
+
+let tiltX = 0, tiltY = 0;
+loop((t) => {
+  const s = EMBED ? 0.5 + 0.5 * Math.sin(t * 0.4) : scrollProgress();
+  // intro: resolve from chunky to crisp, then scroll makes it chunkier again
+  const intro = Math.max(0, 1 - t / 1.8);
+  const px = (EMBED ? 5 + s * 6 : 8 + s * 20) + intro * intro * 48;
+  fx.post.uniforms.uPx.value = px * DPR;
+
+  tiltX += (pointer.ny * 0.35 - tiltX) * 0.05;
+  tiltY += (pointer.nx * 0.5 - tiltY) * 0.05;
+  gem.rotation.set(tiltX + Math.sin(t * 0.5) * 0.1, t * 0.6 + tiltY + s * 3, 0.12);
+  gem.position.y = Math.sin(t * 1.2) * 0.15;
+  ring.rotation.z = t * 0.15;
+  for (const m of stars) {
+    const u = m.userData;
+    const a = u.a + t * u.s;
+    m.position.set(Math.cos(a) * u.r, u.y + Math.sin(t + u.a) * 0.3, Math.sin(a) * u.r * 0.6);
+    m.rotation.set(t * u.s * 2, t * u.s * 3, 0);
+  }
+  fx.render(scene, camera, { time: t, mouseX: pointer.x, mouseY: pointer.y, mouseActive: pointer.active });
+});
+</script>
+</body>
+</html>

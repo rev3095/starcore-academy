@@ -1,0 +1,59 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap');
+
+:root {
+  --white: #ffffff;
+  --paper: #f4fafa;
+  --pale: #ddf3f2;
+  --mint: #1ab1b1;
+  --deep: #0b7e83;
+  --ink: #0f2b2e;
+  --muted: #5d7476;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--white); color: var(--ink); font-family: 'Noto Sans KR', system-ui, sans-serif; }
+body { min-height: 240vh; overflow-x: hidden; }
+html.embed body { min-height: 100vh; overflow: hidden; }
+
+#bg, .bg-layer { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; }
+
+/* ---------- mock STARCORE UI ---------- */
+.sc-ui { position: relative; z-index: 2; pointer-events: none; transition: opacity .4s; }
+html.ui-off .sc-ui { opacity: 0; }
+.sc-ui a, .sc-ui button { pointer-events: auto; cursor: pointer; }
+.sc-header { position: sticky; top: 0; display: flex; align-items: center; gap: 32px; padding: 18px 40px; background: rgba(255,255,255,.55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid rgba(26,177,177,.15); }
+.sc-logo img { height: 22px; display: block; }
+.sc-nav { display: flex; gap: 26px; font-size: 14px; font-weight: 500; flex: 1; }
+.sc-nav a { color: var(--ink); text-decoration: none; }
+.sc-cta { font-size: 14px; font-weight: 700; color: #fff; background: var(--ink); padding: 10px 18px; border-radius: 999px; }
+.sc-hero { min-height: calc(100vh - 60px); display: flex; flex-direction: column; justify-content: center; padding: 0 8vw; max-width: 900px; }
+.sc-eyebrow { font: 700 12px/1 'JetBrains Mono', monospace; letter-spacing: .18em; color: var(--deep); margin: 0 0 22px; }
+.sc-hero h1 { font-size: clamp(48px, 8vw, 112px); line-height: 1.02; letter-spacing: -0.04em; font-weight: 900; margin: 0 0 24px; }
+.sc-sub { font-size: clamp(15px, 1.4vw, 18px); line-height: 1.7; color: var(--muted); margin: 0 0 36px; }
+.sc-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.sc-btn { font-size: 15px; font-weight: 700; padding: 14px 24px; border-radius: 999px; border: 1.5px solid var(--ink); color: var(--ink); background: rgba(255,255,255,.7); }
+.sc-btn--fill { background: var(--mint); border-color: var(--mint); color: #fff; }
+.sc-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 40vh 8vw 30vh; }
+.sc-cards article { pointer-events: auto; padding: 28px; border-radius: 20px; background: rgba(255,255,255,.72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(26,177,177,.25); display: grid; gap: 8px; }
+.sc-cards b { font-size: 20px; }
+.sc-cards span { color: var(--muted); font-size: 14px; }
+
+/* ---------- demo info panel ---------- */
+.sc-panel { position: fixed; left: 16px; bottom: 16px; z-index: 10; width: min(360px, calc(100vw - 32px)); display: grid; grid-template-columns: auto 1fr; gap: 10px 14px; align-items: start; padding: 16px; border-radius: 16px; background: rgba(255,255,255,.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(15,43,46,.1); box-shadow: 0 10px 40px rgba(15,43,46,.08); font-size: 13px; }
+.sc-panel strong { font-size: 15px; }
+.sc-panel p { margin: 4px 0 0; color: var(--muted); line-height: 1.5; }
+.sc-panel .sc-hint { color: var(--deep); }
+.sc-back { grid-column: 1 / -1; font-size: 12px; font-weight: 700; color: var(--deep); text-decoration: none; }
+.sc-code { font: 700 13px/1 'JetBrains Mono', monospace; padding: 8px 9px; border-radius: 8px; color: #fff; background: var(--mint); }
+.sc-code.ascii { background: var(--ink); }
+.sc-toggle { grid-column: 1 / -1; font: inherit; font-weight: 700; padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(15,43,46,.15); background: #fff; color: var(--ink); cursor: pointer; }
+.sc-toggle:hover { border-color: var(--mint); }
+.sc-toggle:focus-visible, .sc-btn:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+
+@media (max-width: 760px) {
+  .sc-header { padding: 14px 16px; gap: 12px; }
+  .sc-nav { display: none; }
+  .sc-hero { padding: 0 16px; }
+  .sc-cards { grid-template-columns: 1fr; padding: 30vh 16px 40vh; }
+  .sc-panel { left: 8px; right: 8px; bottom: 8px; width: auto; }
+}

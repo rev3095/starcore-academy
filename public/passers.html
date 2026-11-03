@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>PASSERS — STARCORE 합격자 · 출신 아티스트</title>
+  <meta name="description" content="스타코어 합격자 — 누적 오디션 합격 27,864건+, 기간별 합격 현황, 최종 합격 기획사, 스타코어 출신 아티스트와 합격 후기.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/img/brand/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-page="passers">
+  <div id="site-header"></div>
+  <main>
+    <section class="page-hero">
+      <canvas class="ascii-canvas" aria-hidden="true"></canvas>
+      <div class="container">
+        <p class="eyebrow">Results</p>
+        <h1 class="h-display">PASSERS<small data-c="hero.sub"></small></h1>
+        <p class="lead" data-c="hero.lead"></p>
+      </div>
+    </section>
+    <section class="section" id="periods">
+      <div class="container">
+        <div class="counter-wrap reveal"><div><p class="big-count"><span id="count">27,864</span><sup>+</sup></p><p class="big-count-label" data-i18n="home.ph.count"></p></div><p class="muted" style="max-width:26em" data-c="period.note"></p></div>
+        <h2 class="h2 reveal" style="margin:56px 0 24px" data-c="period.title"></h2>
+        <div class="period-cards" id="period-cards"></div>
+      </div>
+    </section>
+    <section class="section paper" id="final">
+      <div class="container">
+        <div class="sec-head reveal"><div><p class="eyebrow">Final Pass</p><h2 class="h1" data-c="wall.title"></h2></div><p class="lead" data-c="wall.lead"></p></div>
+        <div class="chip-row" id="wall-filter" style="margin-bottom:24px"></div>
+        <div class="wall" id="wall"></div>
+      </div>
+    </section>
+    <section class="section" id="alumni">
+      <div class="container">
+        <div class="sec-head reveal"><div><p class="eyebrow">Alumni</p><h2 class="h1" data-c="alumni.title"></h2></div><p class="lead" data-c="alumni.lead"></p></div>
+        <div class="alumni-grid" id="alumni-grid"></div>
+      </div>
+    </section>
+    <section class="section paper" id="stories">
+      <div class="container">
+        <div class="sec-head reveal"><div><p class="eyebrow">Stories</p><h2 class="h1" data-c="rev.title"></h2></div></div>
+        <div class="reviews" id="review-list"></div>
+      </div>
+    </section>
+    <section class="section tight"><div class="container"></div></section>
+    <section class="section tight" style="padding-top:0">
+      <div class="container"><div class="cta-band reveal">
+        <div><p class="eyebrow">Consultation</p><h2 class="h2" data-c="cta.title"></h2><p class="lead" data-c="cta.lead"></p>
+          <div class="btn-row" style="margin-top:28px"><a class="btn btn-mint btn-lg" href="/contact" data-i18n="c.consult">상담 문의하기</a><button class="btn btn-ghost btn-lg" type="button" data-livechat data-i18n="c.live">실시간 채팅 상담</button></div></div>
+        <img class="otter" src="/img/brand/otter.png" alt="" width="170" height="170">
+      </div></div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script type="module" src="/js/pages/passers.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+node_modules/
+.env
+data/*.db
+data/*.db-*
+outbox/
+_source/*
+!_source/store_products.json
+*.log
+.DS_Store

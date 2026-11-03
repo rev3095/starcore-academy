@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A3 ASCII Otter · STARCORE BG</title>
+<link rel="icon" href="../assets/symbol.png">
+<link rel="stylesheet" href="shared/ui.css">
+<style>
+  .ascii-stack pre {
+    position: fixed; inset: 0; margin: 0; z-index: 0;
+    font-family: 'JetBrains Mono', monospace; font-size: var(--fs, 13px); line-height: var(--lh, 15px);
+    white-space: pre; overflow: hidden; pointer-events: none; user-select: none;
+  }
+  #rain { color: var(--light); opacity: .75; }
+  #otter { color: var(--deep); font-weight: 700; }
+  #spark { color: var(--mint); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="ascii-stack" aria-hidden="true"><pre id="rain"></pre><pre id="otter"></pre><pre id="spark"></pre></div>
+<script type="module">
+import { EMBED, loop, pointer, scrollProgress, mountChrome, shapeMask } from './shared/brand.js';
+
+mountChrome({
+  code: 'A3', family: 'ascii', name: 'ASCII Otter',
+  tech: 'DOM &lt;pre&gt; 텍스트로 렌더(캔버스/WebGL 없음). 실제 글자라서 가볍고 폰트·색을 CSS로 제어',
+  hint: '마우스: 반짝이 꼬리 · 클릭: 수달 점프 + 별 폭죽 · 오디션 키워드가 비처럼 내림',
+});
+
+await document.fonts.load('400 13px "JetBrains Mono"').catch(() => {});
+
+const WORDS = ['AUDITION', 'IDOL', 'K-POP', 'DEBUT', 'STAR', 'VOCAL', 'DANCE', 'RAP', 'STAGE', 'STARCORE'];
+const SHADE = '.:-=+*';
+const els = ['rain', 'otter', 'spark'].map((id) => document.getElementById(id));
+
+let cols, rows, cw, ch, ow, oh, otter, blink, drops, sparks = [];
+async function build() {
+  const fs = innerWidth < 700 ? 10 : 13;
+  const lh = Math.round(fs * 1.18);
+  document.documentElement.style.setProperty('--fs', fs + 'px');
+  document.documentElement.style.setProperty('--lh', lh + 'px');
+  const probe = document.createElement('span');
+  probe.style.cssText = `position:absolute;visibility:hidden;font:${fs}px "JetBrains Mono",monospace;white-space:pre`;
+  probe.textContent = 'M'.repeat(100);
+  document.body.appendChild(probe);
+  cw = probe.getBoundingClientRect().width / 100; ch = lh;
+  probe.remove();
+  cols = Math.floor(innerWidth / cw); rows = Math.floor(innerHeight / ch);
+  const maxH = EMBED || innerWidth >= 1000 ? 0.62 : 0.3; // share of screen height the otter may use
+  ow = Math.min(Math.floor(cols * (innerWidth < 700 ? 0.8 : 0.42)), 72, Math.floor((rows * maxH * ch) / cw));
+  oh = Math.round((ow * cw) / ch);
+  [otter, blink] = await Promise.all([
+    shapeMask('otter', ow, oh, { aspect: ch / cw, pad: 0.04 }),
+    shapeMask('otter', ow, oh, { aspect: ch / cw, pad: 0.04, blink: true }),
+  ]);
+  drops = Array.from({ length: Math.floor(cols * 0.14) }, () => newDrop(true));
+}
+const newDrop = (anywhere) => ({
+  x: Math.floor(Math.random() * cols),
+  y: anywhere ? Math.random() * rows : -Math.random() * 10,
+  v: 4 + Math.random() * 7,
+  w: WORDS[(Math.random() * WORDS.length) | 0],
+});
+await build();
+let rt;
+addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 150); });
+
+// pointer trail + click bursts
+let lastCell = '';
+addEventListener('pointermove', (e) => {
+  const x = Math.floor(e.clientX / cw), y = Math.floor(e.clientY / ch);
+  const key = x + ',' + y;
+  if (key === lastCell) return;
+  lastCell = key;
+  sparks.push({ x, y, vx: (Math.random() - 0.5) * 4, vy: -Math.random() * 3, life: 1 });
+});
+let jump = 0, jv = 0;
+addEventListener('pointerdown', (e) => {
+  jv = -9;
+  const x = e.clientX / cw, y = e.clientY / ch;
+  for (let i = 0; i < 26; i++) {
+    const a = (i / 26) * Math.PI * 2;
+    sparks.push({ x, y, vx: Math.cos(a) * 18, vy: Math.sin(a) * 9, life: 1.3 });
+  }
+});
+
+const grid = () => Array.from({ length: rows }, () => new Array(cols).fill(' '));
+const put = (g, x, y, c) => { x = Math.round(x); y = Math.round(y); if (y >= 0 && y < rows && x >= 0 && x < cols) g[y][x] = c; };
+
+loop((t, dt) => {
+  const s = EMBED ? 0 : scrollProgress();
+  const rain = grid(), ot = grid(), sp = grid();
+
+  // keyword rain
+  for (const d of drops) {
+    d.y += d.v * dt;
+    for (let k = 0; k < d.w.length; k++) put(rain, d.x, d.y - k, d.w[d.w.length - 1 - k]);
+    if (d.y - d.w.length > rows) Object.assign(d, newDrop(false));
+  }
+
+  // otter position: right side on desktop, bobbing on the water; scroll sinks it a little
+  jv += 30 * dt; jump = Math.min(0, jump + jv * dt);
+  if (jump === 0) jv = 0;
+  // desktop: right side · narrow screens: below the hero copy · thumbnail: centred
+  const wide = innerWidth >= 1000 && !EMBED;
+  const ox = Math.round((wide ? cols * 0.7 : cols * 0.5) - ow / 2);
+  const waterY = Math.round(rows * (EMBED ? 0.66 : wide ? 0.62 : 0.92) + (wide ? s * rows * 0.15 : 0));
+  const oy = Math.round(waterY - oh * 0.86 + Math.sin(t * 1.7) * 0.9 + jump);
+  const m = t % 3.6 < 0.16 ? blink : otter;
+
+  // outline (bold) + soft shaded fill, so the eye / nose cut-outs stay readable
+  const on = (x, y) => x >= 0 && y >= 0 && x < ow && y < oh && m.cover[y * ow + x] >= 0.4;
+  for (let y = 0; y < oh; y++) for (let x = 0; x < ow; x++) {
+    if (!on(x, y)) continue;
+    const edge = !on(x - 1, y) || !on(x + 1, y) || !on(x, y - 1) || !on(x, y + 1);
+    const u = (x / ow - 0.5) * 2 + 0.4, v = (y / oh - 0.5) * 2 + 0.45;
+    const lit = Math.min(0.99, Math.hypot(u, v) * 0.55);
+    const ch2 = edge ? '@' : SHADE[Math.floor(lit * SHADE.length)];
+    put(ot, ox + x, oy + y, ch2);
+    put(rain, ox + x, oy + y, ' ');
+  }
+
+  // water: rolling waves, the otter hides what's under the surface
+  const waterFrom = wide ? Math.max(0, Math.floor(ox - ow * 0.45)) : 0;
+  for (let x = waterFrom; x < cols; x++) {
+    if (x - waterFrom < 8 && Math.random() > (x - waterFrom) / 8) continue; // ragged left edge
+    for (let k = 0; k < 3; k++) {
+      const wy = waterY + k * 2 + Math.round(Math.sin(x * 0.18 - t * (2 - k * 0.4) + k) * 0.7);
+      const c = k === 0 ? '~' : (x + k + Math.floor(t * 4)) % 3 ? '-' : '~';
+      put(k === 0 ? ot : rain, x, wy, c);
+      for (let y = wy + 1; y < wy + 2; y++) put(ot, x, y, ' ');
+    }
+  }
+
+  // sparkles
+  sparks = sparks.filter((p) => (p.life -= dt) > 0);
+  if (sparks.length > 400) sparks.splice(0, sparks.length - 400);
+  for (const p of sparks) {
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 6 * dt;
+    put(sp, p.x, p.y, p.life > 0.7 ? '*' : p.life > 0.35 ? '+' : '·');
+  }
+
+  els[0].textContent = rain.map((r) => r.join('')).join('\n');
+  els[1].textContent = ot.map((r) => r.join('')).join('\n');
+  els[2].textContent = sp.map((r) => r.join('')).join('\n');
+}, { fps: 24 });
+</script>
+</body>
+</html>
