@@ -62,19 +62,30 @@ const io = new IntersectionObserver(([e]) => {
 io.observe(countEl);
 
 /* ---------- periods / years ---------- */
+// The long early archive (≤ 2022) starts folded; visitors open it on demand.
+const FOLD_UNTIL = 2022;
+const openPeriods = new Set(); // survives re-render on language change
+
 function renderPeriods() {
   $('#periods').innerHTML = PERIODS.map((p) => {
     const evs = EVENTS.filter((e) => year(e) >= p.from && year(e) <= p.to && e.status !== 'open');
     const years = [...new Set(evs.map(year))].sort((a, b) => b - a);
     const nFest = evs.filter((e) => ['festival', 'global', 'summer'].includes(e.type)).length;
+    const foldable = p.to <= FOLD_UNTIL;
+    const open = !foldable || openPeriods.has(p.from);
+    const listId = `years-${p.from}`;
     return `
-    <article class="period reveal">
+    <article class="period reveal${foldable ? ' foldable' : ''}" data-from="${p.from}">
       <div class="period-head">
         <p class="period-range">${p.range}</p>
         <span class="period-count"><b class="num">${p.count.toLocaleString('en-US')}</b>${t('home.ph.passes')}</span>
         <p class="period-note">${t('home.ph.festivals', { n: nFest })}</p>
       </div>
-      <div class="years">
+      <div class="years-wrap">
+      ${foldable ? `<button type="button" class="period-toggle" aria-expanded="${open}" aria-controls="${listId}">
+        <span>${open ? t('home.ph.collapse') : t('home.ph.expand', { n: years.length })}</span><i aria-hidden="true"></i>
+      </button>` : ''}
+      <div class="years" id="${listId}"${open ? '' : ' hidden'}>
         ${years.map((y) => {
           const ye = evs.filter((e) => year(e) === y).sort((a, b) => String(a.date).localeCompare(String(b.date)));
           const ph = [...ye].reverse().find((e) => e.photo && e.type !== 'camp')?.photo;
@@ -85,10 +96,26 @@ function renderPeriods() {
           </div>`;
         }).join('')}
       </div>
+      </div>
     </article>`;
   }).join('');
   reveal($('#periods'));
 }
+
+$('#periods').addEventListener('click', (e) => {
+  const btn = e.target.closest('.period-toggle');
+  if (!btn) return;
+  const period = btn.closest('.period');
+  const from = Number(period.dataset.from);
+  const open = !openPeriods.has(from);
+  open ? openPeriods.add(from) : openPeriods.delete(from);
+  const list = $(`#${btn.getAttribute('aria-controls')}`);
+  list.hidden = !open;
+  btn.setAttribute('aria-expanded', String(open));
+  btn.querySelector('span').textContent = open ? t('home.ph.collapse') : t('home.ph.expand', { n: list.children.length });
+  // after folding a long list, bring the period back into view instead of leaving the reader far below it
+  if (!open && period.getBoundingClientRect().top < 0) period.scrollIntoView({ block: 'start', behavior: 'smooth' });
+});
 
 /* ---------- final passes marquee ---------- */
 function pill(p) {

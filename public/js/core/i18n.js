@@ -77,6 +77,8 @@ const D = {
   'home.ph.since': ['2013 — 2026 · 연합오디션·내방오디션 합격 포함', '2013 — 2026 · incl. showcase & in-house auditions', '2013 — 2026 · 合同・来訪オーディション含む', '2013 — 2026 · 含聯合試鏡與到府試鏡'],
   'home.ph.passes': ['누적 합격', 'passes', '件の合格', '次合格'],
   'home.ph.festivals': ['페스티벌 {n}회 개최', '{n} festivals held', 'フェスティバル{n}回開催', '舉辦{n}場音樂節'],
+  'home.ph.expand': ['연도별 기록 펼쳐보기 ({n}년)', 'Show the year-by-year record ({n} years)', '年度別の記録を見る（{n}年分）', '展開年度紀錄（{n}年）'],
+  'home.ph.collapse': ['기록 접기', 'Hide the record', '記録を閉じる', '收合紀錄'],
   'home.ph.final': ['최종 합격 기획사', 'Final-round passes', '最終合格した事務所', '最終合格經紀公司'],
   'home.ph.finalNote': ['2022.01 – 2025.12 · 수강생 개인정보 보호를 위해 기획사명만 표기합니다.', '2022.01 – 2025.12 · Only agency names are shown to protect our students’ privacy.', '2022.01 – 2025.12 · 受講生の個人情報保護のため事務所名のみ表記しています。', '2022.01 – 2025.12 · 為保護學員個資，僅標示經紀公司名稱。'],
   'home.ph.alumni': ['스타코어 출신 아티스트', 'STARCORE alumni artists', 'STARCORE出身アーティスト', 'STARCORE 出身藝人'],
